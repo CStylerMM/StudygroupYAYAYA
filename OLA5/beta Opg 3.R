@@ -1,9 +1,10 @@
 library(readr)
+library(ordinal) 
 library(dplyr)
 library(ggplot2)
 library(scales)
-# data <- read_csv2("/Users/idachristensen/Desktop/Skole/Dataanalyse/1. semester/StudygroupYAYAYA/Ida Rstudio Projekter/OLA 5/regnskaber_industri_transport_byg_5_25000_ansatte_anonym.csv")
-# Noget I brugte til at indlæst
+data <- read_csv2("/Users/idachristensen/Desktop/Skole/Dataanalyse/1. semester/StudygroupYAYAYA/Ida Rstudio Projekter/OLA 5/regnskaber_industri_transport_byg_5_25000_ansatte_anonym.csv")
+
 
 # ============================================================
 # OLA 5 - Opgave 3: Spørgeskema og Cumulative Link Models
@@ -69,8 +70,11 @@ ggplot(spg_gruppering, aes(x = reorder(svar, -procent), y = procent)) +
        y = "Fordeling",
        caption = "Kilde: Fiktiv data & Egne beregninger")
 
+#### --- Opgave 3.2 --- ####
+# Hvilke variable? Alder(beregning, vi gør ikke mere ved den), Størrelse(klasser), 
+# Soliditetsgraden(seneste), likviditetsgraden(seneste), log(balance)
 
+data_sub <- data[ ,c("svar", "Antal ansatte Cvr-nr.", "Etableringsdato", "Soliditetsgrad 2020 (%)",
+                     "Likviditetsgrad 2020 (%)", "Balance 2020 (1.000 kr)")]
 
-
-
-
+data_sub <- na.omit(data_sub) # Fjerner kun 10 rækker :))

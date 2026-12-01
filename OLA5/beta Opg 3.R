@@ -1,3 +1,10 @@
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(scales)
+# data <- read_csv2("/Users/idachristensen/Desktop/Skole/Dataanalyse/1. semester/StudygroupYAYAYA/Ida Rstudio Projekter/OLA 5/regnskaber_industri_transport_byg_5_25000_ansatte_anonym.csv")
+# Noget I brugte til at indlæst
+
 # ============================================================
 # OLA 5 - Opgave 3: Spørgeskema og Cumulative Link Models
 # ============================================================
@@ -37,7 +44,30 @@ df <- data %>%
          branchekode = `Branchekode primær`)
 
 
+#### --- Opgave 3.1 --- ####
+# Bruge dplyr til at lave plot-df
+spg_gruppering <- data |>
+  mutate(svar = ifelse(svar %in% c("Dårlig", "Dårlige"), "Dårlige", svar)) |>
+  group_by(svar) |>
+  summarise(data = n())
 
+# Fjerne ved ikke svar mulighed
+spg_gruppering <- spg_gruppering[-6, ]
+
+# Lave det om til procent
+spg_gruppering$procent <- round((spg_gruppering$data / sum(spg_gruppering$data)) * 100)
+
+# Sætte det op i et plot
+ggplot(spg_gruppering, aes(x = reorder(svar, -procent), y = procent)) +
+  geom_col(fill = "hotpink3") +
+  geom_text(aes(label = paste0(procent, "%")), vjust = -0.5, size = 3) +
+  theme_minimal() +
+  scale_x_discrete(limits = c("Meget gode", "Gode", "Neutrale", "Dårlige", "Meget dårlige")) +
+  scale_y_continuous(labels = function(x) paste0(x, "%")) +
+  labs(title = "Danske virksomheder ser overvejende positivt på lånemulighederne",
+       x = "Anser lånemulighederne for",
+       y = "Fordeling",
+       caption = "Kilde: Fiktiv data & Egne beregninger")
 
 
 

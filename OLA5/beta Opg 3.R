@@ -10,7 +10,7 @@ library(ggplot2)   # grafer
 # 0. Indlæs data
 # ------------------------------------------------------------
 # read.csv2 passer til danske filer (semikolon og decimalkomma)
-data <- read.csv2("regnskaber_industri_transport_byg_5_25000_ansatte_anonym (1).csv",
+data <- read.csv2("OLA5/regnskaber ola5.csv",
                   fileEncoding = "latin1",
                   check.names = FALSE)
 # Hvor mange rækker og kolonner?

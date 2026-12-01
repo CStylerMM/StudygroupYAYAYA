@@ -78,3 +78,43 @@ data_sub <- data[ ,c("svar", "Antal ansatte Cvr-nr.", "Etableringsdato", "Solidi
                      "Likviditetsgrad 2020 (%)", "Balance 2020 (1.000 kr)")]
 
 data_sub <- na.omit(data_sub) # Fjerner kun 10 rækker :))
+
+# Lave alder
+alderBr <- function(opført) {
+  retval = 0
+  if (opført > 0) {
+    retval = 2026 - opført
+  } else {
+    retval = "NA"
+  }
+  return(retval)
+}
+
+# Lave kolonner med etableringsår, samt alder
+data_sub$år <- as.numeric(gsub("^.{6}", "", data_sub$Etableringsdato))
+
+data_sub$alder <- sapply(data_sub$år, alderBr)
+
+# Lave klasser
+find_klasse <- function(ansatte) {
+  retval = 0
+  if(ansatte >= 2 & ansatte <=10) {
+    retval = "mikro"
+  } else if (ansatte >= 11 & ansatte <= 50) {
+    retval = "små"
+  } else if (ansatte >= 51 & ansatte <= 250) {
+    retval = "mellemstore"
+  } else if (ansatte > 250) {
+    retval = "store"
+  } else {
+    retval = "NA"
+  }
+  return(retval)
+}
+
+data_sub$virksomhedsklasse <- sapply(data_sub$`Antal ansatte Cvr-nr.`, find_klasse)
+
+# CLM :))
+
+
+

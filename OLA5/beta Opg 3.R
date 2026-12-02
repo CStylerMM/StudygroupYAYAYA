@@ -52,6 +52,16 @@ spg_gruppering <- data |>
   group_by(svar) |>
   summarise(data = n())
 
+
+
+
+"Meget gode", "Gode", "Neutrale"
+
+
+
+
+
+
 # Fjerne ved ikke svar mulighed
 spg_gruppering <- spg_gruppering[-6, ]
 
@@ -74,8 +84,9 @@ ggplot(spg_gruppering, aes(x = reorder(svar, -procent), y = procent)) +
 # Hvilke variable? Alder(beregning, vi gør ikke mere ved den), Størrelse(klasser), 
 # Soliditetsgraden(seneste), likviditetsgraden(seneste), log(balance)
 
+colnames(data)
 data_sub <- data[ ,c("svar", "Antal ansatte Cvr-nr.", "Etableringsdato", "Soliditetsgrad 2020 (%)",
-                     "Likviditetsgrad 2020 (%)", "Balance 2020 (1.000 kr)")]
+                     "Likviditetsgrad 2020 (%)", "Balance 2020 (1.000 kr)", "Afkastningsgrad 2020 (%)")]
 
 data_sub <- na.omit(data_sub) # Fjerner kun 10 rækker :))
 
@@ -116,5 +127,22 @@ data_sub$virksomhedsklasse <- sapply(data_sub$`Antal ansatte Cvr-nr.`, find_klas
 
 # CLM :))
 
+data_sub$svar <- factor(data_sub$svar,
+                        levels = c("Meget dårlige", "Dårlige", "Neutrale", "Gode", "Meget gode"),
+                        ordered = TRUE)
+
+colnames(data_sub) <- c("svar", "Antal_ansatte_Cvr.nr", "Etableringsdato",
+                        "Soliditetsgrad_2020", "Likviditetsgrad_2020", "Balance_2020",
+                        "Afkastningsgrad_2020", "år", "alder", "virksomhedsklasse")
 
 
+?clm
+
+fml <- clm(svar ~ log(Balance_2020) + Antal_ansatte_Cvr.nr + Soliditetsgrad_2020 + Afkastningsgrad_2020, data = data_sub)
+summary(fml)
+
+colnames(data_sub)
+
+?formula
+
+table(data_sub$svar)

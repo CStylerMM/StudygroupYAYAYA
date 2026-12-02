@@ -101,7 +101,7 @@ data_sub <- df[ ,c("svar", "ansatte", "etab_dato", "soliditet",
 
 data_sub <- na.omit(data_sub) # Fjerner kun 10 rækker :))
 
-# Overskrive Dårlig med dprlige, og fjerne Ved ikke
+# Overskrive Dårlig med dårlige, og fjerne "Ved ikke"
 data_sub[data_sub$svar == "Dårlig", 1] <- "Dårlige"
 data_sub <- data_sub[!(data_sub$svar == "Ved ikke"), ]
 

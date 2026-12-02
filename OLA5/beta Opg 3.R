@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 library(readr)
 library(ordinal) 
 library(dplyr)
@@ -146,3 +147,12 @@ colnames(data_sub)
 ?formula
 
 table(data_sub$svar)
+=======
+spørgeskema <- read.csv2(
+  "regnskaber_industri_transport_byg_5_25000_ansatte_anonym.csv",
+  fileEncoding = "latin1"
+)
+install.packages("plumber")
+?plumber
+??plumber
+>>>>>>> c43dfb1 (herdo)

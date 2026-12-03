@@ -36,14 +36,22 @@ names(data)[1] <- "svar"
 df <- data %>%
   select(svar,
          balance   = `Balance 2020 (1.000 kr)`,
-         afkast    = `Afkastningsgrad 2020 (%)`,
+         afkast20    = `Afkastningsgrad 2020 (%)`,
+         afkast19    = `Afkastningsgrad 2019 (%)`, # Bruges i egne variable
+         afkast16    = `Afkastningsgrad 2016 (%)`, # Bruges i egne variable
          soliditet = `Soliditetsgrad 2020 (%)`,
          ansatte   = `Antal ansatte Cvr-nr.`,
          likviditet  = `Likviditetsgrad 2020 (%)`,
+         egenkapital = `Egenkapital 2020 (1.000 kr)`,
          ek_forrent  = `Egenkapital forrentning 2020 (%)`,
          etab_dato   = Etableringsdato,
-         branchekode = `Branchekode primær`)
+         branchekode = `Branchekode primær`,
+         kortfristet_gæld = `Kortfristet gæld 2020 (1.000 kr)`, # Bruges til egne variabler
+         langfristet_gæld = `Langfristet gæld 2020 (1.000 kr)`) # Bruges til egne variabler
 
+# Overskrive dårlig, med dårlige
+df[df$svar == "Dårlig", "svar"] <- "Dårlige"
+unique(df$svar)
 
 #### --- Opgave 3.1 --- ####
 # Bruge dplyr til at lave plot-df
@@ -51,16 +59,10 @@ spg_gruppering <- df |>
   group_by(svar) |>
   summarise(df = n())
 
-names(spg_gruppering)[2] <- "data"
-
-# Samle Dårlig og dårlige i en kategori
-spg_gruppering[2, 2] <- spg_gruppering[1, 2] + spg_gruppering[2, 2]
-
-# Fjerne ikke brugbare rækker, overskydende dårlig og ved ikke kategori
-spg_gruppering <- spg_gruppering[- 1, ]
+names(spg_gruppering)[2] <- "antal"
 
 # Lave det om til procent
-spg_gruppering$procent <- round((spg_gruppering$data / sum(spg_gruppering$data)) * 100)
+spg_gruppering$procent <- round((spg_gruppering$antal / sum(spg_gruppering$antal)) * 100)
 
 # Sætte det op i et plot
 ggplot(spg_gruppering, aes(x = svar, y = procent, fill = svar)) +
@@ -94,20 +96,16 @@ ggplot(spg_gruppering, aes(x = svar, y = procent, fill = svar)) +
 #### --- Opgave 3.2 --- ####
 # Hvilke variable? Alder(beregning, vi gør ikke mere ved den), Størrelse(klasser), 
 # Soliditetsgraden(seneste), likviditetsgraden(seneste), log(balance)
-
 colnames(df)
-data_sub <- df[ ,c("svar", "ansatte", "etab_dato", "soliditet",
-                     "likviditet", "balance", "afkast")]
+data_sub_clm <- df
 
-data_sub <- na.omit(data_sub) # Fjerner kun 10 rækker :))
+data_sub_clm <- na.omit(data_sub_clm) # Fjerner kun 62 rækker :))
 
-# Overskrive Dårlig med dårlige, og fjerne "Ved ikke"
-data_sub[data_sub$svar == "Dårlig", 1] <- "Dårlige"
-data_sub <- data_sub[!(data_sub$svar == "Ved ikke"), ]
+# Fjerne "Ved ikke" svar
+data_sub_clm <- data_sub_clm[!(data_sub_clm$svar == "Ved ikke"), ]
 
-
-unique(data_sub$svar)
-table(data_sub$svar)
+unique(data_sub_clm$svar)
+table(data_sub_clm$svar)
 
 # Lave alder
 alderBr <- function(opført) {
@@ -121,9 +119,8 @@ alderBr <- function(opført) {
 }
 
 # Lave kolonner med etableringsår, samt alder
-data_sub$år <- as.numeric(gsub("^.{6}", "", data_sub$etab_dato))
-
-data_sub$alder <- sapply(data_sub$år, alderBr)
+data_sub_clm$år <- as.numeric(gsub("^.{6}", "", data_sub_clm$etab_dato))
+data_sub_clm$alder <- sapply(data_sub_clm$år, alderBr)
 
 # Lave klasser
 find_klasse <- function(ansatte) {
@@ -142,38 +139,143 @@ find_klasse <- function(ansatte) {
   return(retval)
 }
 
-data_sub$virksomhedsklasse <- sapply(data_sub$ansatte, find_klasse)
+data_sub_clm$virksomhedsklasse <- sapply(data_sub_clm$ansatte, find_klasse)
 
-# CLM :))
+# Cummulative Link Modeller
 
-data_sub$svar <- factor(data_sub$svar,
+# "Svar" som facotr
+data_sub_clm$svar <- factor(data_sub_clm$svar,
                         levels = c("Meget dårlige", "Dårlige", "Neutrale", "Gode", "Meget gode"),
                         ordered = TRUE)
 
-cor(data_sub$balance, data_sub$ansatte) 
 # Høj korrelation, måske en rygdækning til fravalg g. multikul
+cor(data_sub_clm$balance, data_sub_clm$ansatte) 
 
-fml <- clm(svar ~ log(balance) + soliditet + afkast, data = data_sub)
+# CLM - flere modeller
+fml <- clm(svar ~ log(balance) + soliditet + afkast20 + log(likviditet), data = data_sub_clm)
 summary(fml)
+
+
+
+
+
+# Beskrivende statistik - artikkel variable
+# Balance
+ggplot(data_sub_clm, aes(x = svar, balance, fill = svar)) + 
+  stat_summary(fun = mean, geom = "col") +
+  theme_minimal() +
+  scale_fill_manual(values = c("Meget gode" = "palevioletred3",
+                               "Gode" = "pink",
+                               "Neutrale" = "pink",
+                               "Dårlige" = "pink",
+                               "Meget dårlige" = "pink")) +
+  theme(legend.position = "none") +
+  scale_x_discrete(limits = c("Meget gode", "Gode", "Neutrale", "Dårlige", "Meget dårlige")) +
+  labs(y = "Gns. balancesum (1.000 kr.)",
+       x = "Anser lånemuligheder for",
+       title = "Virksomheder med høj balancesum ser positivt på lånemuligheder",
+       caption = "Kilde: Fiktiv data & Egne beregninger")
+
+# Skal lige lave scale selv på y aksen :))
+
+
+# Teste korrelation på de enkelte svarmuligheder med balance og soliditet - Baum
+cor(data_sub_clm[data_sub_clm$svar == "Meget dårlige", "balance"], data_sub_clm[data_sub_clm$svar == "Meget dårlige", "soliditet"])
+
+
+# Soliditetsgrad
+ggplot(data_sub_clm, aes(x = svar, soliditet, fill = svar)) + 
+  stat_summary(fun = mean, geom = "col") +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  scale_x_discrete(limits = c("Meget gode", "Gode", "Neutrale", "Dårlige", "Meget dårlige")) +
+  scale_fill_manual(values = c("Meget gode" = "palevioletred3",
+                               "Gode" = "palevioletred2",
+                               "Neutrale" = "palevioletred1",
+                               "Dårlige" = "pink1",
+                               "Meget dårlige" = "pink")) +
+  labs(x = "Anser lånemuligheder for",
+       y = "Soliditetsgrad",
+       title = "Virksomheder med højere soliditetsgrad ser positivt på lånemulighederne",
+       caption = "Kilde: Fiktiv data & Egne beregninger")
+
+# Afkastning
+ggplot(data_sub_clm, aes(x = svar, afkast20, fill = svar)) + 
+  stat_summary(fun = mean, geom = "col") +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  scale_x_discrete(limits = c("Meget gode", "Gode", "Neutrale", "Dårlige", "Meget dårlige")) +
+  scale_fill_manual(values = c("Meget gode" = "palevioletred3",
+                               "Gode" = "palevioletred2",
+                               "Neutrale" = "palevioletred1",
+                               "Dårlige" = "pink1",
+                               "Meget dårlige" = "pink")) +
+  labs(y = "Afkastningsgrad",
+       x = "Anser lånemulighederne for",
+       title = "Der er intet overordnet mønster mellem afkastningsgraden og synet på lånemulighederne")
+
+# Likviditet 
+ggplot(data_sub_clm, aes(x = svar, likviditet, fill = svar)) + 
+  stat_summary(fun = mean, geom = "col") +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  scale_x_discrete(limits = c("Meget gode", "Gode", "Neutrale", "Dårlige", "Meget dårlige")) +
+  scale_fill_manual(values = c("Meget gode" = "palevioletred3",
+                               "Gode" = "palevioletred2",
+                               "Neutrale" = "palevioletred1",
+                               "Dårlige" = "pink1",
+                               "Meget dårlige" = "pink"))
+
+# Alder
+ggplot(data_sub_clm, aes(x = svar, alder, fill = svar)) + 
+  stat_summary(fun = mean, geom = "col") +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  scale_x_discrete(limits = c("Meget gode", "Gode", "Neutrale", "Dårlige", "Meget dårlige")) +
+  scale_fill_manual(values = c("Meget gode" = "palevioletred3",
+                               "Gode" = "palevioletred2",
+                               "Neutrale" = "palevioletred1",
+                               "Dårlige" = "pink1",
+                               "Meget dårlige" = "pink"))
+
+# Gearing
+data_sub_clm$gældsforpligtigelser <- data_sub_clm$kortfristet_gæld +
+  data_sub_clm$langfristet_gæld
+
+data_sub_clm$gearing <- round(data_sub_clm$gældsforpligtigelser / 
+                                data_sub_clm$egenkapital, 4) * 100
+
+ggplot(data_sub_clm, aes(x = svar, gearing, fill = svar)) + 
+  stat_summary(fun = mean, geom = "col") +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  scale_x_discrete(limits = c("Meget gode", "Gode", "Neutrale", "Dårlige", "Meget dårlige")) +
+  scale_fill_manual(values = c("Meget gode" = "palevioletred3",
+                               "Gode" = "palevioletred2",
+                               "Neutrale" = "palevioletred1",
+                               "Dårlige" = "pink1",
+                               "Meget dårlige" = "pink"))
+
+
+
 
 #### --- Opgave 3.3 --- ####
 # Lave en log kolonne
-data_sub$logBalance <- log(data_sub$balance)
+plot_data_balance <- data_sub_clm
+plot_data_balance$logBalance <- log(plot_data_balance$balance)
 
-#Subsette et plot datasæt med 3 kategorier
-plot_data_logBalance <- data_sub
-plot_data_logBalance$svar <- as.character(plot_data_logBalance$svar) # Ellers kan den ikke overwrite det
+plot_data_balance$svar <- as.character(plot_data_balance$svar) # Ellers kan den ikke overwrite det
 
 # Samle negativt
-plot_data_logBalance[plot_data_logBalance$svar == "Meget dårlige", 1] <- "Meget dårlige/dårlige"
-plot_data_logBalance[plot_data_logBalance$svar == "Dårlige", 1] <- "Meget dårlige/dårlige"
+plot_data_balance[plot_data_balance$svar == "Meget dårlige", 1] <- "Meget dårlige/dårlige"
+plot_data_balance[plot_data_balance$svar == "Dårlige", 1] <- "Meget dårlige/dårlige"
 
 # Samle positivt
-plot_data_logBalance[plot_data_logBalance$svar == "Meget gode", 1] <- "Meget gode/gode"
-plot_data_logBalance[plot_data_logBalance$svar == "Gode", 1] <- "Meget gode/gode"
+plot_data_balance[plot_data_balance$svar == "Meget gode", 1] <- "Meget gode/gode"
+plot_data_balance[plot_data_balance$svar == "Gode", 1] <- "Meget gode/gode"
 
 # Plotte det
-ggplot(plot_data_logBalance, aes(x = svar, y = logBalance, fill = svar)) +
+ggplot(plot_data_balance, aes(x = svar, y = logBalance, fill = svar)) +
   stat_summary(fun = mean, geom = "col") +
   theme_minimal() +
   theme(plot.title = element_text(size = 20),

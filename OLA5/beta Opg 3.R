@@ -147,9 +147,24 @@ data_sub_clm$svar <- factor(data_sub_clm$svar,
 cor(data_sub_clm$balance, data_sub_clm$ansatte) 
 
 # CLM - flere modeller
-clm_test <- clm(svar ~ log(balance), data = data_sub_clm) # Valgte variabler fra beskrivende statestik
+clm_test <- clm(svar ~ log(balance) + log(likviditet) + log(gearing) + afkast20 +
+                soliditet + log(ansatte) + alder + log(gearing), data = data_sub_clm) # Alle var. fra beskrivende statestik
 summary(clm_test)
 
+# Test med at pille forskellige variable ud, multikulunaritet
+clm_u_balance <- clm(svar ~ log(likviditet) + log(gearing) + afkast20 +
+                  soliditet + log(ansatte) + alder + log(gearing), data = data_sub_clm)
+summary(clm_u_balance)
+
+clm_u_balance_ansatte <- clm(svar ~ log(likviditet) + log(gearing) + afkast20 +
+                       soliditet + alder + log(gearing), data = data_sub_clm)
+summary(clm_u_balance_ansatte)
+
+clm_u_balance_ansatte_alder <- clm(svar ~ log(likviditet) + log(gearing) + afkast20 +
+                               soliditet + log(gearing), data = data_sub_clm)
+summary(clm_u_balance_ansatte_alder)
+
+# Endelig CLM model
 endelig_clm <- clm(svar ~ log(balance), data = data_sub_clm) # Endelig model
 summary(endelig_clm)
 

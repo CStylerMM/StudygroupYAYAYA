@@ -1,0 +1,181 @@
+# Grafer til beskrivende statistik - Opgave 3.2
+source("Opgave 3.R")
+
+# Beskrivende statistik - artikkel variable 
+
+#### --- Balance --- ####
+ggplot(data_sub_clm, aes(x = svar, y = balance, fill = svar)) + 
+  stat_summary(fun = mean, geom = "col") +
+  stat_summary(fun = mean, geom = "text",
+               aes(label = paste0(format(round(after_stat(y)), big.mark = ".", decimal.mark = ",", trim = TRUE), " t.kr.")),
+               vjust = -0.5, size = 4.5) +
+  theme_minimal() +
+  scale_fill_manual(values = c("Meget gode" = "palevioletred3",
+                               "Gode" = "pink",
+                               "Neutrale" = "pink",
+                               "Dårlige" = "pink",
+                               "Meget dårlige" = "pink")) +
+  theme(plot.title = element_text(size = 20),
+        axis.text.x = element_text(size = 12),
+        axis.title.x = element_text(size = 15, vjust = -0.75),
+        axis.text.y = element_text(size = 12),
+        axis.title.y = element_text(size = 15),
+        plot.caption = element_text(size = 10, face = "italic"),
+        legend.position = "none") +
+  scale_x_discrete(limits = c("Meget gode", "Gode", "Neutrale", "Dårlige", "Meget dårlige")) +
+  scale_y_continuous(labels = label_number(big.mark = ".", decimal.mark = ","),
+                     expand = expansion(mult = c(0, 0.1))) +
+  labs(y = "Gns. balancesum (1.000 kr.)",
+       x = "Anser lånemuligheder som",
+       title = "Virksomheder med høj gns. balancesum, ser mere positivt på lånemuligheder",
+       caption = "Kilde: Fiktiv data & Egne beregninger")
+
+
+
+#### --- Soliditetsgrad --- ####
+ggplot(data_sub_clm, aes(x = svar, soliditet, fill = svar)) + 
+  stat_summary(fun = mean, geom = "col") +
+  theme_minimal() +
+  theme(plot.title = element_text(size = 20),
+        axis.text.x = element_text(size = 12),
+        axis.title.x = element_text(size = 15, vjust = -0.75),
+        axis.text.y = element_text(size = 12),
+        axis.title.y = element_text(size = 15),
+        plot.caption = element_text(size = 10, face = "italic"),
+        legend.position = "none") +
+  scale_x_discrete(limits = c("Meget gode", "Gode", "Neutrale", "Dårlige", "Meget dårlige")) +
+  scale_y_continuous(labels = label_number(suffix = " %")) +
+  scale_fill_manual(values = c("Meget gode" = "palevioletred3",
+                               "Gode" = "palevioletred2",
+                               "Neutrale" = "palevioletred1",
+                               "Dårlige" = "pink1",
+                               "Meget dårlige" = "pink")) +
+  labs(x = "Anser lånemuligheder som",
+       y = "Soliditetsgrad",
+       title = "Virksomheder med en højere soliditetsgrad, ser mere positivt på lånemulighederne",
+       caption = "Kilde: Fiktiv data & Egne beregninger")
+
+
+
+#### --- Afkastning --- ####
+ggplot(data_sub_clm, aes(x = svar, afkast20, fill = svar)) + 
+  stat_summary(fun = mean, geom = "col") +
+  theme_minimal() +
+  theme(plot.title = element_text(size = 20),
+        axis.text.x = element_text(size = 12),
+        axis.title.x = element_text(size = 15, vjust = -0.75),
+        axis.text.y = element_text(size = 12),
+        axis.title.y = element_text(size = 15),
+        plot.caption = element_text(size = 10, face = "italic"),
+        legend.position = "none") +
+  scale_x_discrete(limits = c("Meget gode", "Gode", "Neutrale", "Dårlige", "Meget dårlige")) +
+  scale_y_continuous(labels = label_number(suffix = " %")) +
+  scale_fill_manual(values = c("Meget gode" = "palevioletred3",
+                               "Gode" = "palevioletred2",
+                               "Neutrale" = "palevioletred1",
+                               "Dårlige" = "pink1",
+                               "Meget dårlige" = "pink")) +
+  labs(y = "Afkastningsgrad",
+       x = "Anser lånemulighederne som",
+       title = "Jo større afkastningsgrad, jo dårligere ser virksomheder på deres lånemuligheder")
+
+
+
+#### --- Likviditet --- ####
+ggplot(data_sub_clm, aes(x = svar, likviditet, fill = svar)) + 
+  stat_summary(fun = mean, geom = "col") +
+  theme_minimal() +
+  theme(plot.title = element_text(size = 20),
+        axis.text.x = element_text(size = 12),
+        axis.title.x = element_text(size = 15, vjust = -0.75),
+        axis.text.y = element_text(size = 12),
+        axis.title.y = element_text(size = 15),
+        plot.caption = element_text(size = 10, face = "italic"),
+        legend.position = "none") +
+  scale_x_discrete(limits = c("Meget gode", "Gode", "Neutrale", "Dårlige", "Meget dårlige")) +
+  scale_y_continuous(labels = label_number(suffix = " %")) +
+  scale_fill_manual(values = c("Meget gode" = "palevioletred3",
+                               "Gode" = "palevioletred2",
+                               "Neutrale" = "palevioletred1",
+                               "Dårlige" = "pink1",
+                               "Meget dårlige" = "pink")) +
+  labs(x = "Anser lånemuligheder som",
+       y = "Likviditetsgrad",
+       title = "En sej overskrift om likviditet :))",
+       caption = "Kilde: Fiktiv data & Egne beregninger")
+
+
+
+#### --- Alder --- ####
+ggplot(data_sub_clm, aes(x = svar, alder, fill = svar)) + 
+  stat_summary(fun = mean, geom = "col") +
+  theme_minimal() +
+  theme(plot.title = element_text(size = 20),
+        axis.text.x = element_text(size = 12),
+        axis.title.x = element_text(size = 15, vjust = -0.75),
+        axis.text.y = element_text(size = 12),
+        axis.title.y = element_text(size = 15),
+        plot.caption = element_text(size = 10, face = "italic"),
+        legend.position = "none") +
+  scale_x_discrete(limits = c("Meget gode", "Gode", "Neutrale", "Dårlige", "Meget dårlige")) +
+  scale_y_continuous(labels = label_number(suffix = " år")) +
+  scale_fill_manual(values = c("Meget gode" = "palevioletred3",
+                               "Gode" = "palevioletred2",
+                               "Neutrale" = "palevioletred1",
+                               "Dårlige" = "pink1",
+                               "Meget dårlige" = "pink")) +
+  labs(x = "Anser lånemuligheder som",
+       y = "Virksomhedens alder",
+       title = "Ældre virksomheder ser mere positivt på lånemulighederne",
+       caption = "Kilde: Fiktiv data & Egne beregninger")
+
+
+
+#### --- Gearing --- ####
+ggplot(data_sub_clm, aes(x = svar, gearing, fill = svar)) + 
+  stat_summary(fun = mean, geom = "col") +
+  theme_minimal() +
+  theme(plot.title = element_text(size = 20),
+        axis.text.x = element_text(size = 12),
+        axis.title.x = element_text(size = 15, vjust = -0.75),
+        axis.text.y = element_text(size = 12),
+        axis.title.y = element_text(size = 15),
+        plot.caption = element_text(size = 10, face = "italic"),
+        legend.position = "none") +
+  scale_x_discrete(limits = c("Meget gode", "Gode", "Neutrale", "Dårlige", "Meget dårlige")) +
+  scale_y_continuous(labels = label_number(suffix = " %")) +
+  scale_fill_manual(values = c("Meget gode" = "palevioletred3",
+                               "Gode" = "palevioletred2",
+                               "Neutrale" = "palevioletred1",
+                               "Dårlige" = "pink1",
+                               "Meget dårlige" = "pink")) +
+  labs(x = "Anser lånemuligheder som",
+       y = "Gearing",
+       title = "Generelt kigger virksomheder med lavere gearing mere positivt på deres lånemuligheder",
+       caption = "Kilde: Fiktiv data & Egne beregninger")
+
+
+
+#### --- Ansatte --- ####
+ggplot(data_sub_clm, aes(x = svar, ansatte, fill = svar)) + 
+  stat_summary(fun = mean, geom = "col") +
+  theme_minimal() +
+  theme(plot.title = element_text(size = 20),
+        axis.text.x = element_text(size = 12),
+        axis.title.x = element_text(size = 15, vjust = -0.75),
+        axis.text.y = element_text(size = 12),
+        axis.title.y = element_text(size = 15),
+        plot.caption = element_text(size = 10, face = "italic"),
+        legend.position = "none") +
+  scale_x_discrete(limits = c("Meget gode", "Gode", "Neutrale", "Dårlige", "Meget dårlige")) +
+  scale_fill_manual(values = c("Meget gode" = "palevioletred3",
+                               "Gode" = "palevioletred2",
+                               "Neutrale" = "palevioletred1",
+                               "Dårlige" = "pink1",
+                               "Meget dårlige" = "pink")) +
+  labs(x = "Anser lånemuligheder som",
+       y = "Antal ansatte",
+       title = "Generelt kigger virksomheder med flere ansatte, mere positivt på deres lånemuligheder",
+       caption = "Kilde: Fiktiv data & Egne beregninger")
+
+

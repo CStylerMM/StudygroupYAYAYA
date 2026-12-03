@@ -103,7 +103,9 @@ ggplot(spg_gruppering, aes(x = svar, y = procent, fill = svar)) +
 colnames(df)
 data_sub_clm <- df
 
-data_sub_clm <- na.omit(data_sub_clm) # Fjerner 1050 rækker :))
+data_sub_clm[is.na(data_sub_clm$langfristet_gæld), "langfristet_gæld"] <- 0 # Antage at NA = ingen langfristet gæld
+
+data_sub_clm <- na.omit(data_sub_clm) # Fjerner 75 rækker :))
 
 # Fjerne "Ved ikke" svar
 data_sub_clm <- data_sub_clm[!(data_sub_clm$svar == "Ved ikke"), ] # Fjerner 46 rækker
@@ -146,7 +148,7 @@ cor(data_sub_clm$balance, data_sub_clm$ansatte)
 
 # CLM - flere modeller
 clm_test <- clm(svar ~ log(balance), data = data_sub_clm) # Valgte variabler fra beskrivende statestik
-summary(endelig_clm)
+summary(clm_test)
 
 endelig_clm <- clm(svar ~ log(balance), data = data_sub_clm) # Endelig model
 summary(endelig_clm)
@@ -183,9 +185,4 @@ ggplot(plot_data_balance, aes(x = svar, y = logBalance, fill = svar)) +
        caption = "Kilde: Fiktiv data & Egne beregninger",
        y = "log(Balance)",
        x = "Anser lånemulighederne for")
-
-
-
-
-
 

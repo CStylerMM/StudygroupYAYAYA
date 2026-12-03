@@ -145,10 +145,11 @@ data_sub_clm$svar <- factor(data_sub_clm$svar,
 cor(data_sub_clm$balance, data_sub_clm$ansatte) 
 
 # CLM - flere modeller
-fml <- clm(svar ~ log(balance) + soliditet + afkast20 + log(likviditet), data = data_sub_clm)
-summary(fml)
+clm_test <- clm(svar ~ log(balance), data = data_sub_clm) # Valgte variabler fra beskrivende statestik
+summary(endelig_clm)
 
-
+endelig_clm <- clm(svar ~ log(balance), data = data_sub_clm) # Endelig model
+summary(endelig_clm)
 
 #### --- Opgave 3.3 --- ####
 # Lave en log kolonne

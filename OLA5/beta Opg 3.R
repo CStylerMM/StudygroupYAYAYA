@@ -149,7 +149,7 @@ data_sub_clm$gearing <- round(data_sub_clm$gældsforpligtigelser /
 # Beskrivende statestik grafer, ligger i grafer.R
 
 # Cummulative Link Modeller
-# "Svar" som facotr
+# "Svar" som factor
 data_sub_clm$svar <- factor(data_sub_clm$svar,
                         levels = c("Meget dårlige", "Dårlige", "Neutrale", "Gode", "Meget gode"),
                         ordered = TRUE)
@@ -178,6 +178,82 @@ summary(clm_u_balance_ansatte_alder)
 # Endelig CLM model
 endelig_clm <- clm(svar ~ log(balance), data = data_sub_clm) # Endelig model
 summary(endelig_clm)
+
+#vi henter vores koefficient for log(balance) (estimatet)
+
+beta <- coef(endelig_clm)["log(balance)"]
+
+#nu kigger vi på hvor mange gange oddsene bliver større når balancen fordobles
+
+2^beta
+
+#hvad med hvis balancen tidobles?
+
+10^beta
+
+# nu henter vi tærsklerne fra modellen
+
+taerskler <- coef(endelig_clm)[1:4]
+
+#hvor vil de forkellige balancesumme så ligge indenfor tærsklerne?
+#vi kigger på en balancesum på 5. mio. kr.
+#vi bruger 5000, da data er i 1000. kr.
+
+placering <- beta * log(5000)
+placering
+
+#hvis vi kigger på tærsklerne kan vi se at en virksomhed med balancesum på 5. mio. kr.
+#vil ligge i feltet "Gode"
+
+#kumulative sandsynligheder: for hver tærskel regner vi ud,
+# hvor stor chancen er for at ligge under den
+
+kum <- plogis(taerskler-placering)
+kum
+
+#Ved stregen Neutrale|Gode er afstanden 8,19 − 8,31 = −0,12. Det er tæt på 0
+#og derfor er chancen tæt på 50 % (47 %). Virksomheden står næsten lige oven på stregen.
+#8.19 er vores tærskel for neutrale|gode og 8.31 er virksomhedens placering
+
+meget_daarlige <- kum[1]
+daarlige <- kum[2]-kum[1]
+neutrale <- kum[3]-kum[2]
+gode <- kum[4]-kum[3]
+meget_gode <- 1-kum[4]
+
+# Sandsynligheder går fra 0 til 1, så de fem svar skal tilsammen give 1
+meget_daarlige + daarlige + neutrale + gode + meget_gode
+
+#vi gemmer nu de forskellige sansyndligheder
+
+sandsynlighed <- c(meget_daarlige, daarlige, neutrale, gode, meget_gode)
+names(sandsynlighed) <- c("Meget dårlige", "Dårlige", "Neutrale", "Gode", "Meget gode")
+
+round(sandsynlighed*100,1)
+
+#Dette er hvad predict gør, men i stedet for at gøre det manuelt, så bruger vi predict
+
+
+nye_virksomheder <- data.frame(balance = c(1000,5000,10000,25000,100000))
+
+predict(endelig_clm, newdata = nye_virksomheder, type = "prob")
+
+#Vi kan se at vi får de samme tal i række 2 (5. mio. kr.) som vores egen udregning
+
+# predict() giver en liste. Vi henter "fit" ud, som er sandsynlighederne, og gemmer dem
+
+sands <- predict(endelig_clm, newdata = nye_virksomheder, type = "prob")$fit
+# Lav om til procent
+sands <- round(sands * 100, 1)
+# Læg positive og negative svar sammen, det er nemmere at formidle med få tal
+#derfor udelader vi neutrale her
+positivt <- sands[, "Gode"] + sands[, "Meget gode"]
+negativt <- sands[, "Dårlige"] + sands[, "Meget dårlige"]
+
+
+#nu samler vi det hele i en tabel med balancen i mio. kr.
+
+data.frame(balance_mio = nye_virksomheder$balance / 1000, positivt, negativt)
 
 #### --- Opgave 3.3 --- ####
 # Lave en log kolonne

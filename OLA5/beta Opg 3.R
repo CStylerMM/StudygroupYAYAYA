@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-=======
 library(readr)
 library(ordinal) 
 library(dplyr)
@@ -8,7 +6,6 @@ library(scales)
 data <- read_csv2("/Users/idachristensen/Desktop/Skole/Dataanalyse/1. semester/StudygroupYAYAYA/Ida Rstudio Projekter/OLA 5/regnskaber_industri_transport_byg_5_25000_ansatte_anonym.csv")
 
 
->>>>>>> 84946cd (OLA5 babyyyyy)
 # ============================================================
 # OLA 5 - Opgave 3: Spørgeskema og Cumulative Link Models
 # ============================================================

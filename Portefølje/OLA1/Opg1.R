@@ -1,6 +1,6 @@
 #Opgave 1.1 – find data
 #importerer data, og herefter tjekker med dim, head, names og str for at finde ud af hvordan vores data ser ud
-#colClasses = "character" læser alt som tekst. Ellers læser R "12.600" som tallet 12,6, og nullerne forsvinder
+#alt læses som tekst, ellers bliver "12.600" til 12,6
 boligsiden <- read.csv("Portefølje/OLA1/boligsiden.csv", colClasses = "character")
 dim(boligsiden)
 names(boligsiden)

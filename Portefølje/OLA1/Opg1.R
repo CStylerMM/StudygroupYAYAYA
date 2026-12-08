@@ -1,19 +1,13 @@
-# OLA 1 - Opgave 1
-# Kør hele scriptet fra toppen i en frisk R-session (Ctrl+Shift+F10)
-# boligsiden.csv skal ligge i samme mappe som scriptet
-
 #Opgave 1.1 – find data
-#Data på ejendomme til salg i opgave 1 er fremkommet via webscapping af boligsiden.dk. Der ligger en csvfil i mappen med OLA-opgaven. Her er to billeder fra boligsiden.dk. Find de to rækker i csv-filen, som
-#matcher de to huse.
-
 #importerer data, og herefter tjekker med dim, head, names og str for at finde ud af hvordan vores data ser ud
-boligsiden<-read.csv("boligsiden.csv")
+#colClasses = "character" læser alt som tekst. Ellers læser R "12.600" som tallet 12,6, og nullerne forsvinder
+boligsiden <- read.csv("Portefølje/OLA1/boligsiden.csv", colClasses = "character")
 dim(boligsiden)
 names(boligsiden)
 str(boligsiden)
 head(boligsiden)
 summary(boligsiden)
-#Vi skal finde de to huse i filen - Der er heldigvis massere parametre vi kan filtrere ud fra.
+#Vi skal finde de to huse i filen
 
 tousvej <- boligsiden[
   grepl("tousvej", boligsiden$vej, ignore.case = TRUE) &
@@ -22,8 +16,8 @@ tousvej <- boligsiden[
 ]
 tousvej
 #Vi fandt boligen vha. grepl. Søg "tousvej" i vejkolonne 106 i vejnr 8230 i postnr ignorer store/små bogstav
-#pris     vej vejnr postnr       by kvmpris størrelse mdudg grund værelser liggetid opført
-#71 3.195.000 kr. tousvej   106   8230 aabyhoej  41.595       120 3.219   883        5    1 dag   1938
+#       pris       vej      vejnr  postnr  by    kvmpris      størrelse mdudg grund værelser liggetid opført
+#71 3.195.000 kr. tousvej   106   8230   aabyhoej  41.595       120.    3.219   883      5    1 dag   1938
 
 
 #Vi finder 2. hus.
@@ -35,8 +29,8 @@ egevej <- boligsiden[
 
 egevej
 #Vi bruger samme funktion
-#pris    vej vejnr postnr    by kvmpris størrelse mdudg grund værelser liggetid opført
-#2202 4.795.000 kr. egevej    20   7100 vejle  24.922       170 3.692   737        6   18 dag   2021
+           #pris    vej      vejnr postnr by kvmpris  størrelse  mdudg grund   værelser liggetid opført
+#2202 4.795.000 kr. egevej    20   7100 vejle  24.922    170     3.692   737        6   18 dag    2021
 
 
 
@@ -47,16 +41,15 @@ egevej
 boligsiden_clean <- boligsiden[
   !is.na(boligsiden$liggetid),  #fjerner NA i liggetid (nok fjernet fra siden)
 ]
-kandidater <- boligsiden_clean[
+df_boligsiden <- boligsiden_clean[
   !is.na(boligsiden_clean$pris) & #fjerner huse uden pris eller adresse
     !is.na(boligsiden_clean$vej),
 ]
-nrow(kandidater)
-sample(1:nrow(kandidater), size=2)  #Viser os antal rækker i "kandidater df"
+nrow(df_boligsiden)
+sample(1:nrow(df_boligsiden), size=2)  #Viser os antal rækker i "df_boligsiden df"
 
-#Finder 2 random kandidater
-kandidater[c("434", "1353"), ] #tager 434 og 1353 ved at bruge c (compile) på dem i brackets 
-#"" på tallene fordi rækkerne ikke er numeriske
+#Finder 2 random df_boligsiden
+df_boligsiden[c("434", "1353"), ] #tager 434 og 1353 ved at bruge c 
 
 #pris           vej vejnr postnr          by kvmpris størrelse mdudg grund værelser liggetid opført
 # HUS 1: 434  2.095.000 kr.      mosekrogen     4   7830  vinderup   7.500       101 1.282   700        4    2 dag   1964
@@ -67,18 +60,18 @@ kandidater[c("434", "1353"), ] #tager 434 og 1353 ved at bruge c (compile) på d
 #Forklar NA-værdierne i csv-filen ud fra, hvad I har observeret i opgave 1.1 og 1.2. Derudover gør rede for
 #variable I mener mangler i csv-filen sammenlignet med boligsiden.dk. (Hint: Hvordan vil I unikt identificere en bolig til salg via boligsiden?)
 
-#vi bruger denne kolonne summere funktion til at finde alle kolonner med NA værdier og hvor mange der er
+#vi bruger ColSums som er en funktion til at finde alle kolonner med NA værdier og hvor mange der er
 colSums(is.na(boligsiden))
-#pris       vej     vejnr    postnr        by   kvmpris størrelse     mdudg     grund  værelser  liggetid 
-#2       173       173       173       173         5         5         5         5         5        14 
-#opført 
-#5 
+#pris       vej     vejnr    postnr        by   kvmpris størrelse     mdudg     grund  værelser  liggetid opført
+#2         173       173       173       173         5         5         5         5         5        14    5
+
 #Der er 173 NA værdier for vej, vejnr, postnr og by. 
 #vi tror det er de samme 173 rækker hvor værdierne mangler, men det kan vi lige tjekke
 
 #her summerer vi alle NA i vej vejnr postnr og by
 sum(is.na(boligsiden$vej) & is.na(boligsiden$vejnr) & is.na(boligsiden$postnr) & is.na(boligsiden$by))
 #[1] 173 er summen
+
 #Altså skal vej vejnr postnr og by sige TRUE samtidig for at vi får 1 værdi i sum hvilket beviser alle 173 er for de samme huse
 
 
@@ -90,7 +83,7 @@ sum(is.na(boligsiden$vej) & is.na(boligsiden$vejnr) & is.na(boligsiden$postnr) &
        )
     )
 #[1] 2 Det var ikke alle der var NA på samme linje. Det er der vi går fra 2552obs til 2367 obs når vi har clearet NA værdier ud.
-sum(is.na(kandidater)) #tjekker om der er flere NA værdier for en sikkerhedsskyld
+sum(is.na(df_boligsiden)) #tjekker om der er flere NA værdier for en sikkerhedsskyld
 sum(is.na(boligsiden))
 #[1] 0 Der er ingen
 
@@ -137,3 +130,8 @@ sum(is.na(boligsiden))
 #Denne proces skal automatiseres så data opdateres i csv fil når det opdateres på boligsiden.dk”
 #Ville have gjort det tydeligere, hvilke variable der skulle indsamles, og at alle boliger burde have en unik identifikator og en observationsdato. 
 #Det ku gøre processen mere systematisk og bedre tilpasset den efterfølgende analyse.
+
+
+
+#Gemmer det rensede datasæt så opgave 2 kan bruge det
+saveRDS(df_boligsiden, "Portefølje/OLA1/df_boligsiden.rds")

@@ -16,7 +16,7 @@ library(ggplot2)
 
 #KONKLUSION: Testen i indgangen på EK Lyngby d. 2. december kl. 15:30-16:15 gav 262 målinger med afstand og 59 passager.
 #Algoritmen kalder 26 af passagerne en person (11 ind, 9 ud og 6 hvor retningen er ukendt).
-#Vi talte selv 37 personer, så sensoren fangede 26 af 37, altså ca. 70 %
+#Algoritmen registrerede 26 personer, mens vi selv talte 37, altså ca. 70 %
 #Koden til ESP8266 ligger i mappen Arduino. Data ligger i MySQL på AWS og er hentet ud som csv,
 #så scriptet kan køres uden adgang til serveren
 
@@ -94,4 +94,6 @@ ggplot() +
 
 #### Opgave 1.2 – Find en butik i Lyngby Storcenter som ville egne sig som testbutik ####
 
-#KONKLUSION: INDSÆT jeres valg af butik og hvorfor. Ingen kode i denne opgave
+#KONKLUSION: Vi har løst 1.2 som vores egen test i indgangen på EK Lyngby i stedet for en butik i Lyngby Storcenter (se 1.1).
+#Indgangen fungerer som en butiksdør: én åbning, hvor folk går ind og ud. En butik skal have en smal indgang, hvor folk går én ad gangen,
+#fordi én HC-SR04 har svært ved at skille personer ad i grupper. Ingen kode i denne opgave

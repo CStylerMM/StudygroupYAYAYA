@@ -13,6 +13,8 @@ library(httr)
 library(leaflet)
 
 # Source vores adgangsnøgler
+#util.R ligger ikke i repoet, fordi den indeholder vores OpenSky-login
+#brug jeres egen util.R med en getToken()-funktion
 source("Portefølje/OLA4/util.R")
 
 # Indhente live fly, over boundingboxen

@@ -14,7 +14,8 @@ kombinationer <- names(samlet_indikator_df_combi)
 #Undersøg stabiliteten af jeres fundne indikator fra opgave 1. Giv en grundig forklaring på
 #opsætning til at undersøge stabiliteten.
 
-#KONKLUSION: INDSÆT om vores bedste indikator fra opgave 1 også er den mest stabile, og dens placering.
+#KONKLUSION: Ja. F4.F9.F7.F10.F12.F13 er også den mest stabile og ligger nr. 1 med en gennemsnitlig adj. R² på 0,493 over alle udsnit.
+#DI-FTI ligger på 0,414
 #Vi tester alle 2.047 kombinationer i 84 forskellige udsnit af data og tager gennemsnittet af adj. R²
 
 #Vores bedste fra opgave 1: den med højest R² på alle kvartaler

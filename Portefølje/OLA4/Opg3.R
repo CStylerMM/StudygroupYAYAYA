@@ -18,7 +18,8 @@ library(sf)
 library(rnaturalearth)
 library(httr)
 library(leaflet)
-#util.R indeholder getToken() og vores login til OpenSky.
+#util.R ligger ikke i repoet, fordi den indeholder vores OpenSky-login
+#brug jeres egen util.R med en getToken()-funktion
 source("Portefølje/OLA4/util.R")
 
 ### --- Hente gamle fly --- ###
@@ -258,17 +259,23 @@ for (fly in 1:nrow(fly_u_små_fly)) {
 #Lave et survailance script
 # Samle delelementerne fra hele opgave 3, der skal til for at en overvågning kan
 # køre automatisk. Samt at samle dem
-source("Portefølje/OLA4/surveillance script.R")
+#send_mail = FALSE kører ikke overvågningen og sender ingen mail, når scriptet bare køres igennem
+send_mail <- FALSE
+if (send_mail) {
+  source("Portefølje/OLA4/surveillance script.R")
+}
 
 
 #Opsætning af e-mail
 # Lave en e-mail skabelon klar med relevante input informationer
-source("Portefølje/OLA4/automated email.R")
+if (send_mail) {
+  source("Portefølje/OLA4/automated email.R")
+}
 
 
 #E-mail trigger
 # Vælge og lave en trigger der udløser en e-mail
 
-if (nrow(suspekte_fly) >= 1) {
+if (send_mail && nrow(suspekte_fly) >= 1) {
   smtp(warning_email)
 }

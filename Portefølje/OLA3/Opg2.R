@@ -70,7 +70,11 @@ df_vaegte <- data.frame(
 df_vaegte <- df_vaegte[order(df_vaegte$vaegt), ]
 df_vaegte$spoergsmaal <- factor(df_vaegte$spoergsmaal, levels = df_vaegte$spoergsmaal)
 
-#KONKLUSION: F7, F13 og F12 vejer tungest i regressionen med to komponenter. INDSÆT tallene efter kørsel
+#de tre tungeste med deres vægt
+tail(df_vaegte, 3)
+
+#KONKLUSION: F13 (0,497), F7 (0,495) og F12 (0,422) vejer tungest i regressionen med to komponenter.
+#F6 vejer 0, og F3 og F5 trækker en smule ned
 ggplot(df_vaegte, aes(x = vaegt, y = spoergsmaal)) +
   geom_col(fill = "#FF4FA3") +
   geom_text(aes(label = format(round(vaegt, 2), decimal.mark = ","),
@@ -79,7 +83,8 @@ ggplot(df_vaegte, aes(x = vaegt, y = spoergsmaal)) +
   scale_colour_manual(values = c("TRUE" = "white", "FALSE" = "black"), guide = "none") +
   labs(title = "Hvilke spørgsmål vejer mest i regressionen?",
        x = "Vægt (standardiseret regressionskoefficient)", y = NULL,
-       caption = "F7, F13 og F12 vejer tungest. Kilde: Danmarks Statistik, FORV1") +
+       caption = paste(paste(rev(tail(as.character(df_vaegte$spoergsmaal), 3)), collapse = ", "),
+                       "vejer tungest. Kilde: Danmarks Statistik, FORV1")) +
   theme_classic()
 
 
@@ -89,7 +94,8 @@ ggplot(df_vaegte, aes(x = vaegt, y = spoergsmaal)) +
 #realvækst i husholdningernes forbrugsudgift for 3. kvartal 2025? Hvad skyldes det underlige
 #resultat?
 
-#KONKLUSION: Modellen giver ca. 0,07% for 2025K3, langt under den faktiske vækst. INDSÆT tallene efter kørsel.
+#KONKLUSION: Modellen giver 0,04 % for 2025K3, men den faktiske vækst var 2,35 %. Trænet kun til 2025K2 giver den -0,64 %.
+#Fejlen på 2,3 procentpoint er større end modellens typiske fejl (2,07 i cross validation med to komponenter)
 #Fejlen er større end modellens typiske fejl, fordi tilliden var lav, mens forbruget voksede
 
 #2025K3 er række 103 (2000K1 er række 1). Modellen har set det kvartal
@@ -137,7 +143,8 @@ mean(df_pcr$realvaekst) + sum(bidrag)
 #”Forbruget fortsætter fremgangen i 2016”) Hvad endte den årlige realvækst i husholdningernes
 #forbrugsudgift med reelt at være?
 
-#KONKLUSION: INDSÆT DI's forventning fra artiklen og den faktiske vækst for 2016 nedenfor
+#KONKLUSION: DI forventede en realvækst på lidt over 2 % i 2016. Den faktiske vækst blev 3,32 % i gennemsnit over de fire kvartaler,
+#så forbruget voksede mere, end DI regnede med
 
 #Gennemsnittet af de fire kvartaler i 2016 (række 65-68)
 mean(df_pcr$realvaekst[65:68])

@@ -82,7 +82,8 @@ dim(samlet_indikator_df_combi)
 #forbrugertillidsindikator. (Hint: se jeres besvarelse af opgave 2 i 2. OLA i flow 1 og opstil en tabel,
 #der sammenligner de to indikatorer1)
 
-#KONKLUSION: INDSÆT vinderen og dens R² mod DI-FTI's R² efter kørsel
+#KONKLUSION: Vinderen er F4.F9.F7.F10.F12.F13 med R² = 0,503. DI-FTI (F2.F4.F9.F10) har R² = 0,372,
+#så vores indikator forklarer ca. 13 procentpoint mere af variationen i forbruget
 
 #Y er årlig realvækst i husholdningernes forbrugsudgift
 nkh1_meta <- dst_meta(table = "NKH1", lang = "da")
@@ -176,7 +177,8 @@ rbind(`2000K1-2016K2` = r2_periode(1:66),
 #kombinationen af spørgsmål analytisk mening? I bedes overveje alternative indikatorer fra jeres
 #oversigt.
 
-#KONKLUSION: INDSÆT hvilke spørgsmål vinderen består af, og om de er mikro eller makro
+#KONKLUSION: Vinderen har fire mikrospørgsmål (F9, F10, F12 og F13) og to makro (F4 og F7), så den er mikro-tung.
+#Det giver mening: familiens egne planer og økonomi siger mere om forbruget end synet på Danmarks økonomi
 
 mikro <- c("F2", "F3", "F9", "F10", "F12", "F13")
 makro <- c("F4", "F5", "F6", "F7", "F8")
@@ -389,7 +391,9 @@ max(FTIALLEINDI$TID)
 #Data til modellerne: én række pr. kvartal med kendt vækst
 df_model <- data.frame(y = y, x_vores = x_vores, x_di = x_di)
 
-#KONKLUSION: INDSÆT forudsigelsen for det næste kvartal fra begge indikatorer, og hvor tæt testen på det seneste kvartal ramte
+#KONKLUSION: Testen på 2026K3 gav 1,18 % med vores indikator og -0,25 % med DI-FTI. Den faktiske vækst var 1,81 %.
+#For 2026K4 (oktober og november) forudsiger vores indikator 0,76 % og DI-FTI -0,76 %.
+#Prediktionsintervallerne er brede, fra ca. -3 % til +4,6 %, så ingen af dem kan sige meget om ét kvartal
 lm_vores <- lm(y ~ x_vores, data = df_model)
 lm_di    <- lm(y ~ x_di, data = df_model)
 
@@ -475,7 +479,7 @@ data.frame(
 #Find den bedste indikator, der alene består af mikroøkonomiske spørgsmål i
 #forbrugertillidsundersøgelsen og sammenlign indikatoren med jeres tidligere svar i opgave 1.
 
-#KONKLUSION: INDSÆT den bedste mikroindikator og dens R² mod vores bedste og DI-FTI
+#KONKLUSION: Den bedste rene mikroindikator er F10 alene med R² = 0,439. Den slår DI-FTI (0,372), men ikke vores bedste (0,503)
 
 #Kun kombinationer hvor alle spørgsmål er mikro. Med 6 mikrospørgsmål er der 2^6 - 1 = 63
 er_mikro <- sapply(spm_liste, function(x) all(x %in% mikro))

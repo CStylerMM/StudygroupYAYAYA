@@ -75,7 +75,7 @@ tillid_ny <- df_forv_K3$value[df_forv_K3$År == år_ny]
 år_ny
 tillid_ny
 
-#KONKLUSION: INDSÆT om modellen gætter OP eller NED for julehandlen i år, og med hvilken sandsynlighed.
+#KONKLUSION: Modellen gætter NED for julehandlen i 2026. Sandsynligheden for OP er kun 36 %, fordi tilliden i K3 var -13,8
 #Logistisk regression: sandsynligheden for OP ud fra tilliden
 glm_julehandel <- glm(as.factor(retning) ~ tillid, data = df_model, family = "binomial")
 summary(glm_julehandel)
@@ -85,7 +85,7 @@ p_ny_aar <- predict(glm_julehandel, newdata = data.frame(tillid = tillid_ny), ty
 p_ny_aar
 ifelse(p_ny_aar > 0.5, "OP", "NED")
 
-#KONKLUSION: INDSÆT hvor mange procent den lineære model forudsiger, at julehandlen ændrer sig i år
+#KONKLUSION: Den lineære model forudsiger, at julehandlen falder 1,9 % i 2026
 #Samme X, men Y er væksten i procent, så vi også får et bud på hvor meget
 lm_julehandel <- lm(vækst ~ tillid, data = df_model)
 summary(lm_julehandel)
@@ -150,7 +150,8 @@ ggplot(df_model, aes(x = År)) +
 #### Opgave 3.2 – Validering af model ####
 #Lav en vurdering af validiteten af jeres model fra opgave 3.1.
 
-#KONKLUSION: INDSÆT andel rigtige gæt mod baseline efter kørsel.
+#KONKLUSION: Modellen gætter rigtigt i 73 % af årene. Det er præcis det samme som baseline, der altid gætter OP (19 af 26 år).
+#Den fanger kun 1 af 7 NED-år, og i 2025 gættede den NED, selvom julehandlen steg
 #Baseline er at gætte OP hvert år. Slår modellen ikke den, er den ikke meget værd
 
 #Leave-one-out: tag ét år ud ad gangen, træn på resten, og gæt året vi tog ud

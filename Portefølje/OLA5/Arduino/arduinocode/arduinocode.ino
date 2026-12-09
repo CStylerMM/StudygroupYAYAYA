@@ -61,6 +61,8 @@ const char* TIME_ZONE = "CET-1CEST,M3.5.0,M10.5.0/3";   // dansk tid med sommert
 const char* SERVER_URL = "http://13.62.102.246:8000";
 const char* API_KEY = "Storefedeapiwww2026";
 const char* LOCATION = "EK Lyngby";       // gemmes i kolonnen location
+// EKSTRA sendes med i hver JSON-besked som "ekstra". Skift teksten for at se den nå hele vejen til MySQL
+const char* EKSTRA = "kurtverner";
 const unsigned long UPLOAD_EVERY_MS = 10000;     // send samlet hvert 10. sekund
 const int RAW_UPLOAD_EVERY = 5;                  // hver 5. måling = 2 pr. sekund
 
@@ -979,8 +981,11 @@ void uploadNow() {
   // JSON: {"location":"...","rows":[[ms,cm],...],"passages":[[ms,dur,min,slope,dir,person,forced,conc,std,reads,grp],...]}
   String j;
   j.reserve(160 + nRaw * 24 + nPas * 60);
+  // starten af beskeden: {"location":"EK Lyngby","ekstra":"kurtverner","rows":[...
   j += F("{\"location\":\"");
   j += LOCATION;
+  j += F("\",\"ekstra\":\"");
+  j += EKSTRA;
   j += F("\",\"rows\":[");
   for (int k = 0; k < nRaw; k++) {
     const RawUp& r = rawQ[(rawHead + k) % RAW_MAX];
@@ -1021,6 +1026,9 @@ void uploadNow() {
     j += ']';
   }
   j += F("]}");
+
+  // viser hele JSON-beskeden i Serial Monitor (115200 baud), så man kan se præcis hvad der sendes
+  Serial.println(j);
 
   WiFiClient client;
   HTTPClient http;

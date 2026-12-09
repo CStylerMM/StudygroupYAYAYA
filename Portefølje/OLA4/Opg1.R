@@ -43,7 +43,7 @@ if (scrape_igen) {
   a$view()
   #skal sige "ChromoteSession" "R6", ellers kan vi ikke scrape
   class(a)
-
+}
 
   # ---------- Funktion 1: hent én bil ----------
   #vi bruger data-e2e hvor det findes. Bilbasen bruger dem selv til test, så de skifter ikke navn
@@ -129,110 +129,110 @@ if (scrape_igen) {
   }
 
 
-  # ---------- Funktion 2: hent én side (ca. 30 biler) ----------
-  hent_side <- function(side_nr) {
-    a$go_to(paste0(baseurl, "&page=", side_nr))
-  
-    #tilfældig pause på 5-8 sek, så JavaScript kan nå at loade, og vi ikke spammer Bilbasen
-    Sys.sleep(sample(5:8, 1))
-  
-    #henter hele siden, når JavaScript er færdig, og giver den til rvest
-    html <- a$Runtime$evaluate("document.documentElement.outerHTML")$result$value
-    kasser <- read_html(html) %>%
-      #hver bil ligger i en <article>
-      html_elements("article")
-  
-    #skriver i konsollen hvor langt vi er
-    cat("Side", side_nr, ":", length(kasser), "biler\n")
-  
-    #er siden tom, er noget gået galt, så vi laver en fejl med vilje, som tryCatch fanger
-    if (length(kasser) == 0) stop(paste("ingen biler på side", side_nr))
-  
-    #kører hent_bil på alle 30 biler
-    lapply(kasser, hent_bil) %>%
-      #samler de 30 rækker i én data frame
-      bind_rows()
-  }
-
-
-  # ---------- Test: én side før vi kører det hele ----------
-  test <- hent_side(1)
-  #skal give ca. 30
-  nrow(test)
-  #NA pr. kolonne, skal være 0 eller tæt på
-  colSums(is.na(test))
-  head(test)
-
-
-  # ---------- Hvor mange sider er der? ----------
-  #læser "Viser: 2.854 biler til salg" og regner antal sider ud, 30 biler pr. side
-  a$go_to(baseurl)
-  Sys.sleep(5)
-  side_tekst <- read_html(a$Runtime$evaluate("document.documentElement.outerHTML")$result$value) %>%
-    html_text2()
-
-  antal_biler <- side_tekst %>%
-    str_extract("Viser:\\s*[0-9.]+") %>%
-    str_remove_all("[^0-9]") %>%
-    as.numeric()
-
-  #ceiling runder op, så den sidste halve side kommer med
-  antal_sider <- ceiling(antal_biler / 30)
-  antal_biler
-  #2.854 biler giver 96 sider (18/11)
-  antal_sider
-
-
-  # ---------- Scrape alle sider ----------
-  #her gemmer vi hver side
-  liste_sider <- list()
-  #her skriver vi sider der fejler
-  fejlede     <- c()
-
-  for (i in 1:antal_sider) {
-    #tryCatch prøver at hente siden. går det galt, skriver den fejlen i konsollen
-    #og giver fejlen tilbage i stedet for at stoppe loopet
-    resultat <- tryCatch(
-      hent_side(i),
-      error = function(e) {
-        cat("Fejl på side", i, ":", conditionMessage(e), "\n")
-        e
-      }
-    )
-  
-    #inherits tjekker om det er en fejl. er det en fejl, skriver vi sidenummeret ned
-    #er det data, gemmer vi siden
-    if (inherits(resultat, "error")) {
-      fejlede <- c(fejlede, i)
-    } else {
-      liste_sider[[i]] <- resultat
-    }
-  
-    #backup efter hver side
-    saveRDS(liste_sider, "Portefølje/OLA4/bilbasen_midlertidig.rds")
-  }
-
-  #sider der skal køres igen. er den tom, gik alt godt
-  fejlede
-
-  #kører de fejlede sider igen (springes over hvis der ingen er)
-  for (i in fejlede) {
-    #giver fejlen tilbage i stedet for at stoppe
-    resultat <- tryCatch(hent_side(i), error = function(e) e)
-    if (!inherits(resultat, "error")) liste_sider[[i]] <- resultat
-  }
-
-
-  # ---------- Saml og fjern dubletter ----------
-  #nye annoncer skubber biler ned på næste side, så samme bil kan komme med to gange
-  df_mercedes <- bind_rows(liste_sider) %>%
-    distinct(carid, .keep_all = TRUE)
-
-  #skal passe med antal_biler
-  nrow(df_mercedes)
-  #NA pr. kolonne
-  colSums(is.na(df_mercedes))
-}
+#   # ---------- Funktion 2: hent én side (ca. 30 biler) ----------
+#   hent_side <- function(side_nr) {
+#     a$go_to(paste0(baseurl, "&page=", side_nr))
+#   
+#     #tilfældig pause på 5-8 sek, så JavaScript kan nå at loade, og vi ikke spammer Bilbasen
+#     Sys.sleep(sample(5:8, 1))
+#   
+#     #henter hele siden, når JavaScript er færdig, og giver den til rvest
+#     html <- a$Runtime$evaluate("document.documentElement.outerHTML")$result$value
+#     kasser <- read_html(html) %>%
+#       #hver bil ligger i en <article>
+#       html_elements("article")
+#   
+#     #skriver i konsollen hvor langt vi er
+#     cat("Side", side_nr, ":", length(kasser), "biler\n")
+#   
+#     #er siden tom, er noget gået galt, så vi laver en fejl med vilje, som tryCatch fanger
+#     if (length(kasser) == 0) stop(paste("ingen biler på side", side_nr))
+#   
+#     #kører hent_bil på alle 30 biler
+#     lapply(kasser, hent_bil) %>%
+#       #samler de 30 rækker i én data frame
+#       bind_rows()
+#   }
+# 
+# 
+#   # ---------- Test: én side før vi kører det hele ----------
+#   test <- hent_side(1)
+#   #ca. 30
+#   nrow(test)
+#   #NA pr. kolonne, skal være 0 eller tæt på
+#   colSums(is.na(test))
+#   head(test)
+# 
+# 
+#   # ---------- Hvor mange sider er der? ----------
+#   #læser "Viser: 2.854 biler til salg" og regner antal sider ud, 30 biler pr. side
+#   a$go_to(baseurl)
+#   Sys.sleep(5)
+#   side_tekst <- read_html(a$Runtime$evaluate("document.documentElement.outerHTML")$result$value) %>%
+#     html_text2()
+# 
+#   antal_biler <- side_tekst %>%
+#     str_extract("Viser:\\s*[0-9.]+") %>%
+#     str_remove_all("[^0-9]") %>%
+#     as.numeric()
+# 
+#   #ceiling runder op, så den sidste halve side kommer med
+#   antal_sider <- ceiling(antal_biler / 30)
+#   antal_biler
+#   #2.854 biler giver 96 sider (18/11)
+#   antal_sider
+# 
+# 
+#   # ---------- Scrape alle sider ----------
+#   #her gemmer vi hver side
+#   liste_sider <- list()
+#   #her skriver vi sider der fejler
+#   fejlede     <- c()
+# 
+#   for (i in 1:antal_sider) {
+#     #tryCatch prøver at hente siden. går det galt, skriver den fejlen i konsollen
+#     #og giver fejlen tilbage i stedet for at stoppe loopet
+#     resultat <- tryCatch(
+#       hent_side(i),
+#       error = function(e) {
+#         cat("Fejl på side", i, ":", conditionMessage(e), "\n")
+#         e
+#       }
+#     )
+#   
+#     #inherits tjekker om det er en fejl. er det en fejl, skriver vi sidenummeret ned
+#     #er det data, gemmer vi siden
+#     if (inherits(resultat, "error")) {
+#       fejlede <- c(fejlede, i)
+#     } else {
+#       liste_sider[[i]] <- resultat
+#     }
+#   
+#     #backup efter hver side
+#     saveRDS(liste_sider, "Portefølje/OLA4/bilbasen_midlertidig.rds")
+#   }
+# 
+#   #sider der skal køres igen. er den tom, gik alt godt
+#   fejlede
+# 
+#   #kører de fejlede sider igen (springes over hvis der ingen er)
+#   for (i in fejlede) {
+#     #giver fejlen tilbage i stedet for at stoppe
+#     resultat <- tryCatch(hent_side(i), error = function(e) e)
+#     if (!inherits(resultat, "error")) liste_sider[[i]] <- resultat
+#   }
+# 
+# 
+#   # ---------- Saml og fjern dubletter ----------
+#   #nye annoncer skubber biler ned på næste side, så samme bil kan komme med to gange
+#   df_mercedes <- bind_rows(liste_sider) %>%
+#     distinct(carid, .keep_all = TRUE)
+# 
+#   #skal passe med antal_biler
+#   nrow(df_mercedes)
+#   #NA pr. kolonne
+#   colSums(is.na(df_mercedes))
+# }
 
 
 # ---------- Rensning af scrapet fra 17/11 ----------
@@ -263,7 +263,7 @@ df_mercedes_OLA$email <- email
 df_mercedes_OLA$telefon <- telefon
 rm(email, telefon)
 
-#tjek: 667 mails og 952 numre udfyldt
+#667 mails og 952 numre udfyldt
 colSums(is.na(df_mercedes_OLA))
 
 #henter tallet (cifre og punktummer), fjerner tusindtalspunktummer og gør det til tal
@@ -296,13 +296,13 @@ df_mercedes_renset <- df_mercedes_OLA %>%
   )
 
 # ---------- 2. tjek ----------
-#skal give 2.836
+#2.836
 nrow(df_mercedes_renset)
 #3 NA i måned og år, det er de nye biler
 colSums(is.na(df_mercedes_renset[, c("pris", "måned", "år", "km")]))
 #El, Benzin, Diesel og Plug-in
 count(df_mercedes_renset, brændstof)
-#skal give 3
+#3
 sum(df_mercedes_renset$ny_uregistreret)
 summary(df_mercedes_renset$år)
 summary(df_mercedes_renset$km)
@@ -329,7 +329,7 @@ df_mercedes_renset <- df_mercedes_renset %>%
   #mekanikertilbuddet til 9.800 kr.
   filter(carid != "5736777")
 
-#skal give 2.835
+#2.835
 nrow(df_mercedes_renset)
 
 #erhvervskøretøjer. samme filter som på de tyske data i 1.2
@@ -346,7 +346,7 @@ df_mercedes_renset <- df_mercedes_renset %>%
          #og erhvervskøretøjerne
          !str_detect(paste(model, variant), regex(erhverv, ignore_case = TRUE)))
 
-#skal give 2.821
+#2.821
 nrow(df_mercedes_renset)
 
 # ---------- 4. gem ----------
@@ -522,9 +522,9 @@ if (scrape_igen) {
   # ---------- Test: ét interval og én side før vi kører det hele ----------
   fejlede <- c()
   test <- hent_interval(30000, 35000, max_sider = 1)
-  #skal give ca. 20
+  #ca. 20
   nrow(test)
-  #skal give 0 eller få NA (19/11: 0 NA, 20 biler, kun "d")
+  #0 eller få NA (19/11: 0 NA, 20 biler, kun "d")
   colSums(is.na(test))
   #skal kun give "d", hvis custtype=D virker
   table(test$sælgertype)
@@ -658,7 +658,7 @@ if (file.exists("Portefølje/OLA4/df_tyskland_v2.rds")) {
 
   nrow(df_tyskland)
 
-  #tjek: står der stadig erhvervskøretøjer blandt de modeller der er tilbage?
+  #står der stadig erhvervskøretøjer blandt de modeller der er tilbage?
   df_tyskland %>% count(model, sort = TRUE) %>% as_tibble() %>% print(n = Inf)
 
   #samme filter på de danske data, så begge lande behandles ens
@@ -686,9 +686,9 @@ if (file.exists("Portefølje/OLA4/df_tyskland_v2.rds")) {
   df_dk <- readRDS("Portefølje/OLA4/df_mercedes_renset.rds")
   df_de <- readRDS("Portefølje/OLA4/df_tyskland_v2.rds")
 
-  #skal give 2.821
+  #2.821
   nrow(df_dk)
-  #skal give 2.623
+  #2.623
   nrow(df_de)
 
   #fast kurs, kronen er bundet til euroen
@@ -851,7 +851,8 @@ if (file.exists("Portefølje/OLA4/resultat_opgave_1_2.rds")) {
     group_by(brændstof) %>%
     summarise(forskel = median(forskel))
 
-  #KONKLUSION: Elbiler er typisk billigere at hente i Tyskland, benzinbiler er ikke. INDSÆT den typiske besparelse pr. brændstof
+  #KONKLUSION: Elbiler er typisk billigere at hente i Tyskland, benzinbiler er ikke.
+  #Plottet kræver df_tyskland_v2.rds fra den tyske scrape. Sæt scrape_igen <- TRUE øverst for at lave den igen
   #søjlediagram
   graf_1_2 <- ggplot(graf_data, aes(x = factor(brændstof, levels = c("El", "Diesel", "Benzin")),
                         y = forskel, fill = forskel > 0)) +
@@ -996,6 +997,11 @@ class(api_data)
 names(api_data)
 #antal tilbud. skal give 34, for der er 34 id'er i URL'en
 nrow(api_data)
+
+#uden en aktiv kampagne findes der ingen førpris. Så laver vi kolonnen tom, så resten af koden stadig kører
+if (!"previousPrice" %in% names(api_data)) {
+  api_data$previousPrice <- NA
+}
 
 df_power_api <- api_data %>%
   select(productId, title, manufacturerName, categoryName,

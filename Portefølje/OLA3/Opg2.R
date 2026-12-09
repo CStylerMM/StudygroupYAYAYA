@@ -128,7 +128,7 @@ vaegte_DI <- koef / sd_x
 names(vaegte_DI) <- col_names
 round(sort(vaegte_DI, decreasing = TRUE), 3)
 
-#Skal give det samme som modellens bud
+#det samme som modellens bud
 bud_manuelt <- mean(df_pcr$realvaekst) + sum(koef * (as.numeric(x_2025K3) - gns_x) / sd_x)
 bud_manuelt
 

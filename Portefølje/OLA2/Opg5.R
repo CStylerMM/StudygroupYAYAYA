@@ -3,9 +3,14 @@
 library(restatapi)
 library(tidyr)
 library(ggplot2)
-library(scales)
 
 #### Opgave 5.1 – Kvartalsvis årlig realvækst for en række Eurolande ####
+#Beregn den kvartalsvise årlige realvækst for husholdningernes forbrugsudgift for Danmark,
+#Belgien, Holland, Sverige, Østrig, Tyskland, Frankrig, Italien og Spanien i perioden 1. kvartal 2000
+#til og med 2. kvartal 2023. I skal hente data vha. API’et fra Eurostat.
+
+#KONKLUSION: Vi har realvæksten for alle ni lande fra 2000 til 2026K3. Sverige ligger højest med 2,23 % i snit og Italien lavest med 0,42 %
+
 #for at hente data fra Eurostat bruger vi pakken restatapi
 #vi har valgt at tage de nyeste data med (til og med 2026K3) i stedet for at stoppe i 2023K2
 #derefter finder vi tabellen med husholdningernes forbrug, namq_10_fcs, i Eurostats tabeloversigt
@@ -77,6 +82,9 @@ tail(samlet_RV_df_EU_stat, 4)
 
 
 #### Opgave 5.2 – Højeste kvartalsvise årlige realvækst ####
+#Hvilket af de landene har gennemsnitligt haft den højeste kvartalsvise årlige realvækst i
+#husholdningernes forbrugsudgift i perioden 1. kvartal 2000 til 2. kvartal 2023.
+
 #KONKLUSION: Sverige har den højeste gennemsnitlige realvækst med 2,23%. Italien har den laveste med 0,42%
 #for at finde landet med den højeste gennemsnitlige realvækst regner vi gennemsnittet for hvert land
 gns_SE <- round(mean(samlet_RV_df_EU_stat$Sverige), 3)
@@ -101,7 +109,7 @@ gnst_long$Land_navn <- landenavne[gnst_long$Land]
 
 ggplot(gnst_long, aes(x = reorder(Land_navn, -Gennemsnit), y = Gennemsnit, fill = Gennemsnit)) +
   geom_col() +
-  scale_fill_gradient(low = "pink", high = "hotpink3") +
+  scale_fill_gradient(low = "pink", high = "hotpink") +
   geom_text(aes(label = paste0(round(Gennemsnit, 2), "%")), vjust = -0.5) +
   guides(fill = "none") +
   labs(x = NULL,
@@ -117,6 +125,10 @@ ggplot(gnst_long, aes(x = reorder(Land_navn, -Gennemsnit), y = Gennemsnit, fill 
 
 
 #### Opgave 5.3 – Coronakrisen som outlier ####
+#Fjerne Coronakrisen fra jeres data og find igen den gennemsnitligt kvartalsvise realvækst i
+#husholdningernes forbrugsudgift i perioden 1. kvartal 2000 til 2. kvartal 2023. I hvilket af landene
+#har Coronakrisen haft en største effekt på den gennemsnitligt kvartalsvise realvækst.
+
 #KONKLUSION: Uden coronaperioden har Sverige stadig den højeste vækst (2,42%).
 #Målt i procentpoint trak corona mest ned i Sverige (+0,18) og Danmark (+0,18).
 #Målt i procent af gennemsnittet er Italien størst (-20%), men det er fordi Italiens gennemsnit er lille (0,42),
@@ -146,7 +158,7 @@ land_hoejeste_uden_corona <- gnst_long_corona$Land_navn[which.max(gnst_long_coro
 
 ggplot(gnst_long_corona, aes(x = reorder(Land_navn, -Gennemsnit), y = Gennemsnit, fill = Gennemsnit)) +
   geom_col() +
-  scale_fill_gradient(low = "pink", high = "hotpink3") +
+  scale_fill_gradient(low = "pink", high = "hotpink") +
   geom_text(aes(label = paste0(round(Gennemsnit, 2), "%")), vjust = -0.5) +
   guides(fill = "none") +
   labs(x = NULL,
@@ -170,7 +182,7 @@ land_stoerst_effekt <- landenavne[aendring_i_rv$Lande[which.max(abs(aendring_i_r
 
 ggplot(aendring_i_rv, aes(x = reorder(Lande, -Aendring), y = Aendring, fill = Aendring)) +
   geom_col() +
-  scale_fill_gradient(low = "pink", high = "hotpink3") +
+  scale_fill_gradient(low = "pink", high = "hotpink") +
   geom_text(aes(label = paste0(round(Aendring, 2), "%")), vjust = -0.5) +
   guides(fill = "none") +
   labs(x = NULL,
@@ -182,6 +194,9 @@ ggplot(aendring_i_rv, aes(x = reorder(Lande, -Aendring), y = Aendring, fill = Ae
 
 
 #### Opgave 5.4 – Effekt af Corona på forbruget ####
+#I hvilket europæiske land faldt den gennemsnitligt kvartalsvise realvækst i husholdningernes
+#forbrugsudgift, i perioden 1. kvartal 2020 til 2. kvartal 2023, mest?
+
 #KONKLUSION: Danmark faldt mest: fra 2,23% til 0,53% i gennemsnit, et fald på 76%. Tyskland er nummer to med 71%.
 #Målt i procentpoint faldt Spanien mest (1,78), tæt fulgt af Danmark (1,70)
 #for at finde faldet sammenligner vi gennemsnittet i 2020K1-2023K2 (række 81 til 94) med et korrigeret gennemsnit
@@ -237,7 +252,7 @@ samlet_df_opg_5.4$Land_kort <- gsub("sub_2015_gns_", "", samlet_df_opg_5.4$Land)
 
 ggplot(samlet_df_opg_5.4, aes(x = reorder(Land_kort, -Forskel), y = Forskel, fill = Forskel)) +
   geom_col() +
-  scale_fill_gradient(low = "pink", high = "hotpink3") +
+  scale_fill_gradient(low = "pink", high = "hotpink") +
   geom_text(aes(label = paste0(round(Forskel, 2), "%"),
                 vjust = ifelse(Forskel >= 0, -0.5, 1.2)),
             size = 3.5) +
@@ -259,8 +274,8 @@ plot_5.4_df <- pivot_longer(samlet_RV_df_EU_stat,
 ggplot(plot_5.4_df, aes(x = Tidsperioder, y = Realvaekst, color = Land, group = Land)) +
   geom_line() +
   scale_x_discrete(breaks = function(x) x[grepl("-Q1$", x)],
-                   labels = function(x) sub("-Q1$", "", x)) +
-  scale_y_continuous(labels = unit_format(unit = "%")) +
+                   labels = function(x) gsub("-Q1$", "", x)) +
+  scale_y_continuous(labels = function(x) paste0(x, " %")) +
   scale_color_brewer(palette = "PuRd") +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, vjust = 0.5)) +

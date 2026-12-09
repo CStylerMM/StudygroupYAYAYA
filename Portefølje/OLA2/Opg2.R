@@ -5,6 +5,16 @@ library(tidyr)
 library(ggplot2)
 
 #### Opgave 2.1 – Opdatering af DI's forbrugertillidsindikator ####
+#Opdatér DI’s forbrugertillidsindikator med data frem til og med 2023 fra artiklen ”Forbruget
+#fortsætter fremgangen i 2016” (Baum, 2016). Lav vurdering af om forbrugertillidsindikatoren fra DI
+#fortsat er bedre end forbrugertillidsindikatoren fra DST. (Hint: I bliver nødt til at nærlæse bilaget for
+#DI-FTI for at finde starttidspunktet for estimationen, spørgsmålene, samt tabel, der sammenligner
+#FTI og DI-FTI)
+
+#KONKLUSION: DI-FTI er stadig bedre end DST's indikator. Med data til 2026K3 har DI-FTI R² = 0,37 og DST 0,25.
+#Baum fik 0,54 og 0,42, så begge forklarer mindre i dag, men rækkefølgen holder i alle udsnit vi har prøvet
+#lm_di: realvækst = 2,244 + 0,185 * DI-FTI. lm_dst: realvækst = 1,440 + 0,153 * DST FTI
+
 #for at beregne den årlige realvækst henter vi husholdningernes forbrug fra NKH1
 nkh1_meta <- dst_meta(table = "NKH1", lang = "da")
 
@@ -60,15 +70,16 @@ df_tillid_raa <- df_tillid_raa[order(df_tillid_raa$TID), ]
 df_tillid_bred <- pivot_wider(df_tillid_raa, names_from = INDIKATOR, values_from = value)
 df_tillid_bred <- df_tillid_bred[df_tillid_bred$TID >= as.Date("2000-01-01"), ]
 
-ncol(df_tillid_bred) - 1  #skal være 6 spørgsmål
+ncol(df_tillid_bred) - 1  #6 spørgsmål
 
 #for at lave de to indikatorer vælger vi spørgsmålene ud fra deres kode (mellemrummet gør, at "F1 " ikke fanger "F10 ")
 kol <- colnames(df_tillid_bred)
-di_kol <- startsWith(kol, "F2 ") | startsWith(kol, "F4 ") | startsWith(kol, "F9 ") | startsWith(kol, "F10 ")
-dst_kol <- startsWith(kol, "F2 ") | startsWith(kol, "F3 ") | startsWith(kol, "F4 ") | startsWith(kol, "F5 ") | startsWith(kol, "F9 ")
+#^ betyder "starter med", og | betyder "eller"
+di_kol <- grepl("^(F2|F4|F9|F10) ", kol)
+dst_kol <- grepl("^(F2|F3|F4|F5|F9) ", kol)
 
-sum(di_kol)  #skal være 4
-sum(dst_kol)  #skal være 5
+sum(di_kol)  #4
+sum(dst_kol)  #5
 
 #først regner vi de to indikatorer for hver måned
 df_tillid_md <- data.frame(
@@ -139,8 +150,8 @@ df_r2_kor_baum_periode <- baum_tabel(df_fti_vaekst[df_fti_vaekst$kvartal <= 2016
 df_r2_kor_til2023 <- baum_tabel(df_fti_vaekst[df_fti_vaekst$kvartal <= 2023.75, ])
 df_r2_kor_alle_kvartaler <- baum_tabel(df_fti_vaekst)
 
-nrow(df_fti_vaekst[df_fti_vaekst$kvartal <= 2016.25, ])  #skal være 66
-nrow(df_fti_vaekst[df_fti_vaekst$kvartal <= 2023.75, ])  #skal være 96
+nrow(df_fti_vaekst[df_fti_vaekst$kvartal <= 2016.25, ])  #66
+nrow(df_fti_vaekst[df_fti_vaekst$kvartal <= 2023.75, ])  #96
 
 df_baum_original
 df_r2_kor_baum_periode
@@ -172,7 +183,7 @@ df_r2_kor_udsnit <- rbind(
 )
 df_r2_kor_udsnit
 
-nrow(df_alle) - nrow(df_uden_krise)  #skal være 12 kvartaler
+nrow(df_alle) - nrow(df_uden_krise)  #12 kvartaler
 
 #til sidst laver vi plottet: søjler er årlig realvækst (højre akse), linjer er de to indikatorer (venstre akse)
 skala <- 4  #højre akse er venstre akse delt med 4
@@ -207,6 +218,9 @@ ggplot(df_fti_vaekst, aes(x = kvartal)) +
 
 
 #### Opgave 2.2 – Forudsigelser af forbruget ####
+#Beregn/forudsig den årlige realvækst i husholdningernes forbrugsudgift for 3. kvartal 2023 med
+#henholdsvis DI’s forbrugertillidsindikator og forbrugertillidsindikatoren fra DST.
+
 #KONKLUSION: DI-FTI forudsiger -0,76% i 2026K4 og DST FTI -1,35%. Begge siger fald,
 #men 95%-intervallet går fra ca. -5% til +3,6%, så usikkerheden er stor
 #vi forudsiger altid det første kvartal efter den seneste kendte vækst, så koden følger med, når DST udgiver nyt
@@ -224,9 +238,6 @@ pred_dst_naeste <- predict(lm_dst, newdata = df_x_naeste)
 pred_di_naeste  #-0,76
 pred_dst_naeste  #-1,35
 
-#kontrol: skæring + hældning * x skal give samme tal
-coef(lm_di)[1] + coef(lm_di)[2] * df_x_naeste$di_fti
-coef(lm_dst)[1] + coef(lm_dst)[2] * df_x_naeste$dst_fti
 
 #nu kan vi se usikkerheden med et 95 pct. prediktionsinterval
 predict(lm_di, newdata = df_x_naeste, interval = "prediction")
@@ -235,7 +246,7 @@ predict(lm_dst, newdata = df_x_naeste, interval = "prediction")
 #opgaven spørger til 2023K3. Vi estimerer modellerne kun på data til 2023K2 og forudsiger 2023K3, hvor facit findes
 #så kan vi både svare på opgaven og se, hvor godt metoden rammer
 df_til_2023 <- df_fti_vaekst[df_fti_vaekst$kvartal <= 2023.25, ]
-nrow(df_til_2023)  #skal være 94
+nrow(df_til_2023)  #94
 
 model_di_2023 <- lm(realvaekst ~ di_fti, data = df_til_2023)
 model_dst_2023 <- lm(realvaekst ~ dst_fti, data = df_til_2023)
@@ -255,6 +266,12 @@ df_forudsagt_vs_facit
 
 
 #### Opgave 2.3 – Salg resten af året ####
+#Med afsæt i jeres forudsigelse fra opgave 2.2, ville I så være bekymrede for virksomhedernes salg
+#til hr. og fru Danmark resten af året. Giv en uddybende forklaring på jeres svar.
+
+#KONKLUSION: Nej, vi er ikke bekymrede. Modellen siger fald i 2026K4, men den har gættet ca. 3 procentpoint for lavt
+#de seneste fire kvartaler, hvor den faktiske vækst lå mellem 1,81 % og 2,69 %. Forudsigelsen bygger også kun på to måneders tillid
+
 #for at vurdere forudsigelsen ser vi først på væksten de seneste kvartaler
 tail(df_fti_vaekst[, c("kvartal", "realvaekst")], 4)
 
@@ -273,9 +290,11 @@ mean(resid(lm_di)[df_fti_vaekst$realvaekst < 0])  #-1,89: i kvartaler med falden
 
 
 #### Opgave 2.4 – Prognoser fra DI og Nationalbanken ####
+#Hvor stor realvækst i privatforbruget forventer DI og Nationalbanken i deres seneste prognoser?
+#Sammenhold deres tal med jeres svar i opgave 2.3.
+
 #KONKLUSION: Vores model giver 1,55% for 2026, 0,25 procentpoint under DI og Nationalbankens 1,8%.
 #K4 skal blot vise +0,22% for at året ender på 1,8%
-#TJEK før eksamen: Nationalbanken plejer at komme med en ny prognose i december, og DI kan have opdateret siden maj
 di_prognose <- 1.8  #DI, prognose maj 2026
 nb_prognose <- 1.8  #Nationalbanken, prognose 23.09.2026
 

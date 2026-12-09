@@ -217,8 +217,6 @@ bedste_pr_gruppe
 #RMSE: typisk fejl i procentpoint, regnet ud fra RSS
 df_r2$RMSE <- sqrt(df_r2$RSS / n_y)
 
-#Kontrol: 1 - RSS / TSS skal give R²
-all.equal(1 - df_r2$RSS / sum((y - mean(y))^2), df_r2$r2)
 
 bedste_pr_gruppe$RMSE <- df_r2$RMSE[match(bedste_pr_gruppe$kombination, df_r2$kombination)]
 

@@ -13,7 +13,8 @@ library(ordinal)
 #virksomhed?”
 
 #read_csv2 passer til danske filer med semikolon og decimalkomma
-df_regnskab <- read_csv2("Portefølje/OLA5/regnskaber ola5.csv")
+#første linje i filen er bare filnavnet, så den springer vi over med skip = 1
+df_regnskab <- read_csv2("Portefølje/OLA5/regnskaber ola5.csv", skip = 1)
 
 #hvor mange rækker og kolonner?
 dim(df_regnskab)
@@ -52,7 +53,7 @@ df_svarfordeling <- df_laan %>%
 df_svarfordeling
 
 #KONKLUSION: Virksomhederne ser overvejende positivt på lånemulighederne. "Gode" er det klart største svar.
-#INDSÆT andel der svarer gode eller meget gode
+#71 % svarer gode eller meget gode (44 % gode og 27 % meget gode), og kun 10 % svarer dårlige eller meget dårlige
 ggplot(df_svarfordeling, aes(x = svar, y = procent, fill = svar)) +
   geom_col() +
   geom_text(aes(label = paste0(procent, " %")), vjust = -0.5, size = 5) +
@@ -85,7 +86,7 @@ df_clm <- df_laan
 #vi antager, at NA i langfristet gæld betyder ingen langfristet gæld
 df_clm$langfristet_gæld[is.na(df_clm$langfristet_gæld)] <- 0
 
-#fjerner rækker med NA (75 rækker) og "Ved ikke" (46 rækker), for "Ved ikke" har ingen plads på skalaen
+#fjerner rækker med NA og "Ved ikke", for "Ved ikke" har ingen plads på skalaen. Der er 4.358 virksomheder tilbage
 df_clm <- na.omit(df_clm)
 df_clm <- df_clm[df_clm$svar != "Ved ikke", ]
 table(df_clm$svar)
@@ -161,27 +162,29 @@ plot_variabel("ansatte", "Gns. antal ansatte",
 #balance og ansatte måler begge størrelse. høj korrelation giver multikollinearitet
 cor(df_clm$balance, df_clm$ansatte)
 
-#KONKLUSION: INDSÆT hvilke variable der er signifikante med alle variable, og hvad der sker, når balance, ansatte og alder pilles ud
+#KONKLUSION: Med alle variable er kun log(balance) (z = 24,3) og log(ansatte) signifikante, og ansatte får et negativt fortegn.
+#Pilles balance ud, bliver ansatte, likviditet, afkast og alder signifikante i stedet. De fanger det samme som balancen: størrelse.
+#Modellen med alle variable har AIC 9.557, og modellen med kun log(balance) har 9.562. Næsten det samme, så den simple model vinder
 #alle variable fra den beskrivende statistik
-clm_alle <- clm(svar ~ log(balance) + log(likviditet) + log(gearing) + afkast20 +
+clm_alle <- clm(svar ~ log(balance) + log(likviditet) +  + afkast20 +
                   soliditet + log(ansatte) + alder, data = df_clm)
 summary(clm_alle)
 
 #vi piller én variabel ud ad gangen for at se, hvad der sker med resten
-clm_u_balance <- clm(svar ~ log(likviditet) + log(gearing) + afkast20 +
+clm_u_balance <- clm(svar ~ log(likviditet)  + afkast20 +
                        soliditet + log(ansatte) + alder, data = df_clm)
 summary(clm_u_balance)
 
-clm_u_balance_ansatte <- clm(svar ~ log(likviditet) + log(gearing) + afkast20 +
+clm_u_balance_ansatte <- clm(svar ~ log(likviditet)   + afkast20 +
                                soliditet + alder, data = df_clm)
 summary(clm_u_balance_ansatte)
 
-clm_u_balance_ansatte_alder <- clm(svar ~ log(likviditet) + log(gearing) + afkast20 +
+clm_u_balance_ansatte_alder <- clm(svar ~ log(likviditet)   + afkast20 +
                                      soliditet, data = df_clm)
 summary(clm_u_balance_ansatte_alder)
 
 #KONKLUSION: Vi ender med log(balance) som eneste forklarende variabel. Jo større balance, jo mere positivt ser virksomheden på at låne.
-#INDSÆT koefficienten og hvor meget oddsene stiger, når balancen fordobles (2^beta).
+#Koefficienten er 0,976. Fordobles balancen, bliver oddsene for et mere positivt svar 1,97 gange større. Tidobles den, bliver de 9,46 gange større
 #En virksomhed med en balance på 5 mio. kr. ligger lige på grænsen mellem "Neutrale" og "Gode"
 
 #endelig model
@@ -248,3 +251,4 @@ df_plot$log_balance <- log(df_plot$balance)
 #KONKLUSION: Virksomheder med højere log(balance) ser mere positivt på lånemulighederne, ligesom modellen i 3.2 viser
 plot_variabel("log_balance", "Gns. log(balance)",
               "Virksomheder med højere balance ser mere positivt på lånemulighederne")
+

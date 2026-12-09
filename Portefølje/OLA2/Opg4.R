@@ -7,6 +7,12 @@ library(ggplot2)
 df_fti_kvartal <- readRDS("Portefølje/OLA2/df_fti_kvartal.rds")
 
 #### Opgave 4.1 – Illustration af forbrugertillid ####
+#Hent data for forbrugertillidsundersøgelsen fra januar 1996 til i dag og omregn jeres data til
+#kvartaler. Lav en grafisk illustration af jeres omregnede data for DST’s forbrugertillidsindikator og
+#kommentér på, hvornår de danske forbrugere er mest og mindst optimistiske.
+
+#KONKLUSION: Danskerne var mest optimistiske i 2006K1 (12,6) og mindst optimistiske i 2022K4 (-32,1), midt i inflation og energikrise
+
 #for at lave illustrationen henter vi DST's forbrugertillidsindikator fra FORV1
 forv1_meta <- dst_meta(table = "FORV1", lang = "da")
 filter_FORV1 <- list(INDIKATOR = "Forbrugertillidsindikatoren",
@@ -70,6 +76,15 @@ ggplot(ftillid_kvt_df, aes(x = Tidsinterval, y = Forbrugertillid, group = 1)) +
 
 
 #### Opgave 4.2 – Gennemsnit af underspørgsmål ####
+#Beregn gennemsnittet for underspørgsmålet ”Set i lyset af den økonomiske situation, mener du, at
+#det for øjeblikket er fordelagtigt at anskaffe større forbrugsgoder som fjernsyn, vaskemaskine eller
+#lignende, eller er det bedre at vente?” for perioden 1. kvartal 2000 til og med 3. kvartal 2023.
+#Vurdér jeres resultat set i forhold til spørgsmålet og svarmulighederne. (Hint: giver resultatet
+#analytisk mening?)
+
+#KONKLUSION: Gennemsnittet er -9,99. Det er en nettobalance, så flere svarer "bedre at vente" end "fordelagtigt".
+#Det giver ikke meget analytisk mening, for danskerne har købt fjernsyn og vaskemaskiner hele perioden. Folk siger ét og gør noget andet
+
 #for at beregne gennemsnittet henter vi spørgsmålet om at anskaffe større forbrugsgoder for øjeblikket
 filter_forbrugsgoder <- list(INDIKATOR = "Anskaffelse af større forbrugsgoder, fordelagtigt for øjeblikket",
                              Tid = "*")
@@ -82,13 +97,19 @@ forbrugsgoder_raw <- dst_get_data(table = "FORV1",
 #derefter afgrænser vi til opgavens periode: 1. kvartal 2000 til og med 3. kvartal 2023 (januar 2000 til september 2023)
 tid_md <- format(forbrugsgoder_raw$TID, "%Y-%m")
 forbrugsgoder <- forbrugsgoder_raw[tid_md >= "2000-01" & tid_md <= "2023-09", ]
-nrow(forbrugsgoder)  #skal være 285 måneder
+nrow(forbrugsgoder)  #285 måneder
 
 forbrugsgoder_gns <- round(mean(forbrugsgoder$value), 2)
 forbrugsgoder_gns
 
 
 #### Opgave 4.3 – De 11 grupper af forbrug ####
+#Hent data for de 11 grupper af forbrug blandt husholdningerne. Hvad brugte danskerne flest penge
+#på i 2022? Hvilken gruppe af forbruget steg mest fra 2020 til 2023? (hint: I kan ikke lægge
+#kvartalerne sammen, når I har kædede værdier)
+
+#KONKLUSION: Danskerne brugte flest penge på boligbenyttelse i 2022: 217.409 mio. kr. Andre varer og tjenester steg mest fra 2020 til 2023 med 19,03 %
+
 #for at finde forbrugsgrupperne henter vi NAHC21 med dkstat
 NAHC21 <- dst_meta(table = "NAHC21", lang = "da")
 
@@ -106,7 +127,7 @@ formaal_11 <- c("Fødevarer", "Drikkevarer og tobak mv.", "Beklædning og fodtø
 
 #teksten til boligudstyr hentes fra DST's egen liste, så stavningen matcher præcis
 alle_formaal <- NAHC21$values$FORMAAAL$text
-alle_formaal[grepl("Boligudstyr", alle_formaal)]  #skal give én tekst
+alle_formaal[grepl("Boligudstyr", alle_formaal)]  #én tekst
 formaal_11[6] <- alle_formaal[grepl("^Boligudstyr", alle_formaal)]
 
 #derefter henter vi 2020 og 2023 til at beregne væksten
@@ -148,6 +169,13 @@ forbrug_2020_2023_NAHC21[which.max(forbrug_2020_2023_NAHC21$Procent_aendring), ]
 
 
 #### Opgave 4.4 – 22 simple lineære regressioner ####
+#Lav 22 simple lineære regressioner mellem hver af de 11 grupper i forbruget (y-variable) og
+#henholdsvis forbrugertillidsindikatoren fra DST og DI. I skal gemme summary i 22 lister. I skal
+#lave jeres regressioner fra 1. kvartal 2000 til og med 2. kvartal 2023.
+
+#KONKLUSION: Forbrugertilliden forklarer kun en lille del af de enkelte forbrugsgrupper. Boligbenyttelse mod DST's indikator
+#har R² = 0,18 (p = 0,041) og en negativ hældning. Boligbenyttelse er et forbrug, man ikke skruer ned for, når stemningen falder
+
 #NAHC21 er en årlig tabel, så forbrugstilliden laves også om til årsgennemsnit for 2000-2023
 #for at lave regressionerne henter vi først DST's forbrugertillid som årsgennemsnit
 ts_ftillid_aar <- aggregate(ftillid_ts, nfrequency = 1) / 12
@@ -189,7 +217,7 @@ nrow(samlet_lm_df)  #24 år: 2000 til 2023
 #grupperne: A fødevarer, B drikkevarer og tobak, C beklædning og fodtøj, D boligbenyttelse, E elektricitet og gas,
 #F boligudstyr, G medicin, H køb af køretøjer, I anden transport og kommunikation, J fritid og rejser, K andre varer og tjenester
 
-#DST's forbrugertillidsindikator
+#DST's forbrugertillidsindikator ##brug shift cmd +d!!!!!
 lm_CPA_DST <- lm(FT_CPA ~ Forbrugertillid_DST, data = samlet_lm_df)
 sumr_list_lm_CPA_DST <- list(summary(lm_CPA_DST))
 lm_CPB_DST <- lm(FT_CPB ~ Forbrugertillid_DST, data = samlet_lm_df)
@@ -241,21 +269,21 @@ summary(lm_CPD_DST)  #eksempel: boligbenyttelse og DST's indikator
 
 #til sidst plotter vi boligbenyttelse mod de to indikatorer
 ggplot(samlet_lm_df, aes(y = FT_CPD, x = Forbrugertillid_DST)) +
-  geom_point(color = "pink3") +
-  geom_smooth(method = "lm", formula = y ~ x, color = "hotpink3") +
+  geom_point(color = "hotpink", size = 3) +
+  geom_smooth(method = "lm", formula = y ~ x, color = "black") +
   theme_minimal() +
   labs(x = "DST's forbrugertillidsindikator",
        y = "Boligbenyttelse",
-       title = "Lineær regression for boligbenyttelse og DST's forbrugertillidsindikator",
+       title = "Boligbenyttelse mod DST's forbrugertillid",
        caption = paste0("Forbrugertilliden forklarer ", round(summary(lm_CPD_DST)$r.squared * 100),
                         " pct. af udsvingene i boligbenyttelse.\nKilde: Danmarks Statistik & Egne beregninger"))
 
 ggplot(samlet_lm_df, aes(y = FT_CPD, x = Forbrugertillid_DI)) +
-  geom_point(color = "pink3") +
-  geom_smooth(method = "lm", formula = y ~ x, color = "hotpink3") +
+  geom_point(color = "blue", size = 3) +
+  geom_smooth(method = "lm", formula = y ~ x, color = "black") +
   theme_minimal() +
   labs(x = "DI's forbrugertillidsindikator",
        y = "Boligbenyttelse",
-       title = "Lineær regression for boligbenyttelse og DI's forbrugertillidsindikator",
+       title = "Boligbenyttelse mod DI's forbrugertillid",
        caption = paste0("Forbrugertilliden forklarer ", round(summary(lm_CPD_DI)$r.squared * 100),
                         " pct. af udsvingene i boligbenyttelse.\nKilde: Danmarks Statistik & Egne beregninger"))

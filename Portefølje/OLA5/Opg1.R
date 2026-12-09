@@ -20,6 +20,25 @@ library(ggplot2)
 #Koden til ESP8266 ligger i mappen Arduino. Data ligger i MySQL på AWS og er hentet ud som csv,
 #så scriptet kan køres uden adgang til serveren
 
+#hent_nyt = FALSE bruger de gemte csv-filer, så scriptet kan køres uden adgang til serveren
+#sæt den til TRUE for at hente de nyeste data direkte fra MySQL på AWS
+#det kræver en SSH-tunnel i Mac Terminal: ssh -i <nøgle.pem> -N -L 3307:127.0.0.1:3306 ubuntu@13.62.102.246
+hent_nyt <- FALSE
+
+if (hent_nyt) {
+  library(DBI)
+  library(RMariaDB)
+  con <- dbConnect(MariaDB(),
+                   dbname = "ola5",
+                   host = "127.0.0.1",
+                   port = 3307,
+                   user = Sys.getenv("DB_USER"),
+                   password = Sys.getenv("DB_PASS"))
+  write_csv(dbGetQuery(con, "SELECT * FROM passages"), "Portefølje/OLA5/passages.csv")
+  write_csv(dbGetQuery(con, "SELECT * FROM measurements"), "Portefølje/OLA5/measurements.csv")
+  dbDisconnect(con)
+}
+
 #measured_at er millisekunder siden 1970. /1000 giver sekunder, som as_datetime forstår
 #direction er 1 for ind og -1 for ud
 df_passager <- read_csv("Portefølje/OLA5/passages.csv") %>%
@@ -49,13 +68,13 @@ df_test <- df_passager %>%
 df_pers <- df_test %>%
   filter(person == 1)
 
-#skal give 59 passager
+#59 passager
 nrow(df_test)
-#skal give 26 personer
+#26 personer
 nrow(df_pers)
 #11 ind, 9 ud og 6 ukendt
 count(df_pers, retning)
-#skal give 262 målinger med afstand
+#262 målinger med afstand
 nrow(df_maal)
 
 #KONKLUSION: Hver gang en person går forbi, falder afstanden fra døråbningen til personen. Stregerne viser, hvor algoritmen har fundet en person

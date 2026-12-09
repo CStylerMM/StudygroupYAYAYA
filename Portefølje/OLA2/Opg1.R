@@ -4,6 +4,9 @@ library(dkstat)
 library(ggplot2)
 
 #### Opgave 1.1 – Det første skridt ####
+#Skriv en kode, der viser hvordan du finder en tabel som kan give en liste over byer med indbyggertal vha
+#DST-pakken dkstat.
+
 #for at finde en tabel med indbyggertal i byer søger vi i DST's tabeller
 df_søg <- dst_search(string = "Befolkning", field = "text")
 df_søg[df_søg$id == "BY3", ]  #BY3 viser befolkningen i byområder
@@ -36,6 +39,9 @@ sum(df_byer_renset$value) / sum(df_byer_folketal$value)  #andel der er tilbage: 
 
 
 #### Opgave 1.2 – Kategori-variabel ####
+#Lav en kategorivariabel i R hvor du skal inddele byerne i følgende kategorier: "landsby","lille by", "almindelig
+#by", "større by", "storby" ud fra et interval på indbyggertal som du selv definerer.
+
 #før vi kan lave kategorien skal bynavnene renses, så hver by står én gang og kan matches med boligdata
 rens_by <- function(x) {
   x <- tolower(x)
@@ -60,8 +66,6 @@ df_byer_renset[df_byer_renset$by %in% dubletter, c("BYER", "value")]
 #nu kan vi lægge delene sammen, så hver by står én gang
 df_byer_bycat <- aggregate(value ~ by, data = df_byer_renset, FUN = sum)
 names(df_byer_bycat) <- c("by", "folketal")
-sum(duplicated(df_byer_bycat$by))  #skal være 0
-sum(df_byer_bycat$folketal) == sum(df_byer_renset$value)  #skal være TRUE
 
 #og nu kan vi lave kategorien ud fra folketal
 df_byer_bycat$bycat <- ifelse(df_byer_bycat$folketal < 1000, "landsby",
@@ -73,6 +77,9 @@ df_byer_bycat$bycat <- ifelse(df_byer_bycat$folketal < 1000, "landsby",
 table(df_byer_bycat$bycat)  #antal byer i hver kategori
 
 #### Opgave 1.3 – Merge de to dataframes ####
+#Indlæs filen med boliger og tilpas de to dataframes så du kan merge de to sammen via variablen ”by”
+#således at du får kategorien bycat med i dit bolig-datasæt fra OLA 1.
+
 #opgaven beder om bolig-datasættet fra OLA 1, så vi bruger det rensede datasæt, som OLA1/Opg1.R gemmer
 #der er allerede fjernet boliger uden pris, adresse eller liggetid
 df_bolig_renset <- readRDS("Portefølje/OLA1/df_boligsiden.rds")
@@ -84,12 +91,14 @@ byttet <- grepl("^[0-9]+$", df_bolig_renset$by)
 df_bolig_renset[byttet, c("vej", "postnr", "by")]
 
 #postnummeret flyttes over, og byen slås op ud fra postnummeret
-postnr_byttet <- as.numeric(df_bolig_renset$by[byttet])
+#postnummer er en kode og ikke et tal, så det bliver ved med at være tekst
+postnr_byttet <- df_bolig_renset$by[byttet]
 df_bolig_renset$postnr[byttet] <- postnr_byttet
-df_bolig_renset$by[byttet] <- c("moeldrup", "kibaek", "hilleroed")[match(postnr_byttet, c(9632, 6933, 3400))]
+df_bolig_renset$by[byttet] <- c("moeldrup", "kibaek", "hilleroed")[match(postnr_byttet, c("9632", "6933", "3400"))]
 
 #tal-kolonnerne er tekst som "3.195.000 kr." og "2 dag", så vi fjerner alt andet end cifre og laver dem om til tal
-tal_kolonner <- c("pris", "opført", "kvmpris", "størrelse", "mdudg", "grund", "værelser", "postnr", "vejnr", "liggetid")
+#postnr er ikke med, fordi det er en kode. Man kan ikke regne med et postnummer
+tal_kolonner <- c("pris", "opført", "kvmpris", "størrelse", "mdudg", "grund", "værelser", "vejnr", "liggetid")
 for (kol in tal_kolonner) {
   df_bolig_renset[[kol]] <- as.numeric(gsub("[^0-9]", "", df_bolig_renset[[kol]]))
 }
@@ -97,43 +106,14 @@ for (kol in tal_kolonner) {
 #alder regnes ud fra opførelsesåret
 df_bolig_renset$alder <- ifelse(df_bolig_renset$opført > 0, 2026 - df_bolig_renset$opført, NA)
 
-#for at inddele boligerne i regioner bruger vi en funktion på postnummer
-find_region <- function(postnr) {
-  if (postnr >= 1000 & postnr <= 2999) {
-    retval <- "hovedstaden"
-  } else if (postnr >= 3000 & postnr <= 3699) {
-    retval <- "sjælland"
-  } else if (postnr >= 3700 & postnr <= 3790) {
-    retval <- "bornholm"
-  } else if (postnr >= 4000 & postnr <= 4999) {
-    retval <- "sydsjælland"
-  } else if (postnr >= 5000 & postnr <= 6999) {
-    retval <- "syddanmark"
-  } else if (postnr >= 7000 & postnr <= 7999) {
-    retval <- "midtjylland"
-  } else if (postnr >= 8000 & postnr <= 8999) {
-    retval <- "aarhus omegn"
-  } else if (postnr >= 9000 & postnr <= 9990) {
-    retval <- "nordjylland"
-  } else {
-    retval <- NA
-  }
-  return(retval)
-}
-
-df_bolig_renset$region <- NA
-for (i in 1:nrow(df_bolig_renset)) {
-  df_bolig_renset$region[i] <- find_region(df_bolig_renset$postnr[i])
-}
-
 #derefter renser vi bynavnene med samme funktion som DST-data og fjerner postdistrikt-bogstaver som "c" i "aarhus c"
 df_bolig_renset$by <- rens_by(df_bolig_renset$by)
-df_bolig_renset$by <- sub(" (c|k|v|n|s|m|sv|nv|oe|soe|noe)$", "", df_bolig_renset$by)
+df_bolig_renset$by <- gsub(" (c|k|v|n|s|m|sv|nv|oe|soe|noe)$", "", df_bolig_renset$by)
 
 #kommunerne som DST lægger under Hovedstadsområdet, fx "Gentofte"
 hovedstad_navne <- df_byer_renset$BYER[grepl("Hovedstadsområdet", df_byer_renset$BYER)]
-hovedstad_navne <- sub(" \\(.*", "", hovedstad_navne)
-hovedstad_navne <- sub("^[0-9]+ [0-9-]+ ", "", hovedstad_navne)
+hovedstad_navne <- gsub(" \\(.*", "", hovedstad_navne)
+hovedstad_navne <- gsub("^[0-9]+ [0-9-]+ ", "", hovedstad_navne)
 hovedstad_navne <- rens_by(hovedstad_navne)
 
 #boliger i de kommuner hører til København i DST's opgørelse
@@ -141,13 +121,12 @@ df_bolig_renset$by[df_bolig_renset$by %in% hovedstad_navne] <- "koebenhavn"
 
 #nu kan vi merge på "by": boligdata til venstre, bycat og folketal til højre
 df_bolig_bycat <- merge(
-  df_bolig_renset[, c("by", "pris", "kvmpris", "region")],
+  df_bolig_renset[, c("by", "pris", "kvmpris")],
   df_byer_bycat[, c("by", "bycat", "folketal")],
   by = "by",
   all.x = TRUE
 )
 
-nrow(df_bolig_renset) == nrow(df_bolig_bycat)  #skal være TRUE
 sum(is.na(df_bolig_bycat$bycat))  #boliger uden match i DST: 354
 head(sort(table(df_bolig_bycat$by[is.na(df_bolig_bycat$bycat)]), decreasing = TRUE), 50)
 
@@ -160,6 +139,9 @@ head(df_bolig_bycat, 10)
 
 
 #### Opgave 1.4 – Plot ####
+#Din merge skal producere en dataframe og et plot, som minder om det du ser nedenfor - men den
+#præcise udformning kommer naturligvis an på hvilken inddeling du vælger.
+
 #KONKLUSION: Storby er dyrest med 27.996 kr. pr. m², og lille by er billigst med 9.744 kr. Det er 187% dyrere.
 #Prisen stiger med bystørrelsen, undtagen at landsby (12.844 kr.) er dyrere end lille by
 #for at lave plottet beregner vi først gennemsnitlig kvm-pris og antal boliger pr. bykategori

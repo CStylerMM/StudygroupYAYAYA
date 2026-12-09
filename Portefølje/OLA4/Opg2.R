@@ -74,7 +74,7 @@ df_pris <- df_mercedes_OLA %>%
 
 # ---------- Tjek før vi sender noget ----------
 
-#skal give ca. 455, 2836 og 2836
+#ca. 455, 2836 og 2836
 nrow(df_forhandler)
 nrow(df_biler)
 nrow(df_pris)
@@ -96,7 +96,7 @@ dbWriteTable(con, "forhandler", df_forhandler, append = TRUE, row.names = FALSE)
 dbWriteTable(con, "biler", df_biler, append = TRUE, row.names = FALSE)
 dbWriteTable(con, "pris", df_pris, append = TRUE, row.names = FALSE)
 
-#tjek: skal give 455, 2836 og 2836
+#455, 2836 og 2836
 dbGetQuery(con, "SELECT COUNT(*) FROM forhandler")
 dbGetQuery(con, "SELECT COUNT(*) FROM biler")
 dbGetQuery(con, "SELECT COUNT(*) FROM pris")

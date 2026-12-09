@@ -30,6 +30,29 @@ library(ggplot2)
 #SELECT b.carid, b.soegning, p.pris, p.prisid
 #FROM pris p JOIN biler b ON b.carid = p.carid
 #WHERE b.soegning IS NOT NULL
+#hent_nyt = FALSE bruger den gemte priser.csv, så scriptet kan køres uden adgang til serveren
+#sæt den til TRUE for at hente de seneste cron-kørsler direkte fra MySQL på AWS
+#det kræver en SSH-tunnel i Mac Terminal: ssh -i <nøgle.pem> -N -L 3307:127.0.0.1:3306 ubuntu@13.62.102.246
+hent_nyt <- FALSE
+
+if (hent_nyt) {
+  library(DBI)
+  library(RMariaDB)
+  con <- dbConnect(MariaDB(),
+                   dbname = "bilbasen",
+                   host = "127.0.0.1",
+                   port = 3307,
+                   user = Sys.getenv("DB_USER"),
+                   password = Sys.getenv("DB_PASS"))
+  df_ny <- dbGetQuery(con, "SELECT b.carid, b.soegning, p.pris, p.prisid
+                            FROM pris p JOIN biler b ON b.carid = p.carid
+                            WHERE b.soegning IS NOT NULL")
+  write_csv(df_ny, "Portefølje/OLA5/priser.csv")
+  #hvornår cron har kørt, så man kan se at data er friske
+  print(dbGetQuery(con, "SELECT * FROM koersel"))
+  dbDisconnect(con)
+}
+
 df_priser <- read_csv("Portefølje/OLA5/priser.csv")
 
 #der kommer kun en ny række i pris, når prisen ændrer sig
@@ -55,7 +78,8 @@ df_aendring %>%
   count(forskel_kr, sort = TRUE) %>%
   head(10)
 
-#KONKLUSION: INDSÆT hvor mange af bilerne med ny pris der er faldet i pris siden OLA4, fordelt på A-Klasse og CLA-Klasse
+#KONKLUSION: 147 af de 150 biler med ny pris er faldet i pris siden OLA4, og kun 3 er steget.
+#Det mest almindelige er et fald på 10.000 kr. (56 biler), derefter 15.000 kr. (39) og 5.000 kr. (22)
 df_aendring %>%
   count(model, retning) %>%
   ggplot(aes(x = model, y = n, fill = retning)) +

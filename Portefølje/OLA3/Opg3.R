@@ -108,7 +108,7 @@ df_julehandel_kvartal <- forbrug_faste %>%
   mutate(K4 = if_else(quarter(kvartal) == 4, "K4", "K1-K3"),
          kvartal_tekst = paste0(year(kvartal), " K", quarter(kvartal)))
 
-#Tjek: 20 rækker, 4 pr. år
+#20 rækker, 4 pr. år
 df_julehandel_kvartal
 
 ggplot(df_julehandel_kvartal, aes(x = julehandel / 1000, y = kvartal_tekst, fill = K4)) +

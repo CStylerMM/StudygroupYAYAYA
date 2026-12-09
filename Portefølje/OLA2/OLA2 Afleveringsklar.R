@@ -1,5 +1,4 @@
 #### OLA 2 – Dataanalyse, 1. semester E26 ####
-#Gruppe 1: Christopher Victor Bøwig, M.N. Olliver Søndergaard, Casper Stegler Markussen, Ida Elisabeth Egebjerg Christensen
 
 #### Før scriptet køres ####
 #1. Scriptet køres fra toppen og ned, fordi senere opgaver bruger objekter fra tidligere opgaver

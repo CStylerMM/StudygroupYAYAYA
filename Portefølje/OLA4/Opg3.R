@@ -24,7 +24,7 @@ source("Portefølje/OLA4/util.R")
 
 ### --- Hente gamle fly --- ###
 #Hente training-data
-fl=list.files(path = "Portefølje/OLA4/train",pattern = "*rds", full.names = T)
+fl=list.files(path = "Portefølje/OLA4/Training",pattern = "*rds", full.names = T)
 collist=lapply(fl,readRDS)
 
 ### --- Hente nye fly --- ###
@@ -60,7 +60,8 @@ landeGruppering <- friske_fly %>%
 
 colnames(landeGruppering) <- c("Land", "Antal")
 
-#KONKLUSION: INDSÆT antal fly i boundingboxen og hvilket land der har flest. Ved vores kørsel havde United Kingdom markant flest
+#KONKLUSION: Ved kørslen d. 9/12 kl. 20:04 var der 106 fly over Nordsøen fra 19 lande, og 77 af dem fløj over 100 m/s.
+#United Kingdom har markant flest med 49, derefter Irland med 14
 #Barplot over antal fly pr. land
 ggplot(landeGruppering, aes(x = reorder(Land, -Antal), y = Antal)) +
   geom_col(fill = "hotpink3") +
@@ -101,6 +102,8 @@ token <- getToken()
 res_T <- httr::GET(full_urlT,add_headers(Authorization = paste("Bearer", token)))
 rescontent_T <- httr::content(res_T, as="text")
 resretval_T <- jsonlite::fromJSON(rescontent_T)
+#callsign kan komme som NULL, og så kan listen ikke laves til en dataframe. NA fylder hullet ud
+resretval_T[lengths(resretval_T) == 0] <- NA
 icao_sample_flight_track <- as.data.frame(resretval_T)
 
 # Retter colnames
@@ -137,7 +140,8 @@ myMapPlot(gammelt_fly_circ)
 # I skal sørge for at variablen med kursen kan bruges til at se på ændringer i kursen. 
 # Udfyld standdardafvigelsen på kursen
 
-#KONKLUSION: INDSÆT hvor mange fly vi fik tracks på, og spændet i standardafvigelsen på kursen
+#KONKLUSION: Vi nåede ikke at hente tracks på alle fly. Ved kørslen d. 9/12 havde vi 106 fly, heraf 77 over 100 m/s,
+#men OpenSky stoppede os med "Too many requests", fordi hvert fly koster et kald. API-kvoten er den reelle grænse for metoden
 
 #Lave loop, der tager tracks fra de nye fly
 
@@ -158,6 +162,8 @@ for (fly in 1:nrow(friske_fly)) {
   }
   rescontent_loop <- httr::content(res_loop, as="text")
   resretval_loop <- jsonlite::fromJSON(rescontent_loop)
+  #callsign kan komme som NULL, og så kan listen ikke laves til en dataframe. NA fylder hullet ud
+  resretval_loop[lengths(resretval_loop) == 0] <- NA
   loop_liste_FT[[fly]] <- resretval_loop
 }
 
@@ -187,7 +193,7 @@ for (fly in 1:length(loop_liste_FT)) {
 # er markeret til med isOff=1.
 
 #KONKLUSION: Vi lægger kursændringerne sammen. Når et fly har drejet 360 grader eller mere i alt, cirkler det. Over 250 grader er det suspekt.
-#INDSÆT hvor mange fly der blev markeret ved jeres kørsel
+#Kørslen d. 9/12 nåede ikke så langt, fordi OpenSky-kvoten var brugt op i 3.3
 
 # Undersøge strukturen på datasæt
 str(friske_fly)
@@ -222,6 +228,9 @@ for (fly in 1:nrow(fly_u_små_fly)) {
   res_circ_test <- httr::GET(full_url_circ_test,add_headers(Authorization = paste("Bearer", token)))
   rescontent_circ_test <- httr::content(res_circ_test, as="text")
   resretval_circ_test <- jsonlite::fromJSON(rescontent_circ_test)
+  #fly uden track springes over
+  if (length(resretval_circ_test$path) == 0) next
+  resretval_circ_test[lengths(resretval_circ_test) == 0] <- NA
   test_circJet_df <- as.data.frame(resretval_circ_test)
   colnames(test_circJet_df) <- sample_track_col_names # bedre universalt navn
   # Korregerer start og slutningen (lette, lande)

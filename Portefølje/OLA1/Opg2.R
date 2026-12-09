@@ -33,10 +33,10 @@ df_boligsiden$pris_pr_kvm <- round(df_boligsiden$pris_num / df_boligsiden$kvm_nu
 #Pris: median 2.295.000 kr., gennemsnit 3.290.531 kr., max 51.000.000 kr.
 #Pris pr. m²: median 15.250 kr., gennemsnit 21.016 kr., fra 825 kr. til 242.944 kr.
 #Boligareal: median 150 m², fra 10 m² til 558 m². 10 m² er næppe et hus
-#Grund: median 820 m², max 93.706 m²
+#Grund: median 857 m², max 93.706 m²
 #Værelser: median 5, fra 1 til 17
 #Byggeår: median 1964, min 1200. 1200 er nok en tastefejl
-#Ejerudgift: median 2.349 kr. pr. md., max 25.383 kr.
+#Ejerudgift: median 2.468 kr. pr. md., max 25.383 kr.
 #Liggetid: median 11 dage, max 20 dage
 summary(df_boligsiden[, c(
   "pris_num",
@@ -61,12 +61,12 @@ df_boligsiden_sub <- df_boligsiden[
     df_boligsiden$pris_pr_kvm < 40000,
 ]
 
-#KONKLUSION: INDSÆT antal boliger før og efter, og hvor mange procent der ryger ud
+#KONKLUSION: 2.367 boliger bliver til 1.969, så 398 boliger (16,8%) ryger ud
 nrow(df_boligsiden)
 nrow(df_boligsiden_sub)
 
-#KONKLUSION: Halvdelen af boligerne koster mellem ca. 9.800 kr. og 21.700 kr. pr. m²,
-#og medianen er ca. 14.700 kr. Fordelingen er stadig højreskæv: medianen ligger tættere
+#KONKLUSION: Halvdelen af boligerne koster mellem 9.755 kr. og 21.762 kr. pr. m²,
+#og medianen er 14.669 kr. Fordelingen er stadig højreskæv: medianen ligger tættere
 #på bunden af boksen, og den øverste whisker er lang. Prikkerne ved 40.000 kr. er outliers
 #Tjek de præcise tal med quantile() herunder
 quantile(df_boligsiden_sub$pris_pr_kvm)
@@ -93,7 +93,8 @@ ggplot(df_boligsiden_sub, aes(x = "", y = pris_pr_kvm)) +
 #Hvad er korrelationen mellem m2 og prisen for boliger lagt på boligsiden.dk? Giv en forklaring på begrebet
 #korrelation.
 
-#KONKLUSION: INDSÆT r og hvad det betyder
+#KONKLUSION: r = 0,29, en svag positiv sammenhæng: større boliger koster lidt mere.
+#r² = 0,08, så størrelsen forklarer kun 8% af variationen i prisen
 #complete.obs springer rækker med NA over
 cor(
   df_boligsiden$kvm_num,
@@ -111,7 +112,7 @@ cor(
 #forklaring på, hvilken af de fem modeller, der bedst forklarer pris pr. m2. Derudover skal I understøtte jeres 5
 #modeller med et bud på om, der er sammenhæng (korrelation) mellem jeres 5 udvalgte variable (hint: lav en korrelationsmatrix).
 
-#KONKLUSION: Ejerudgiften forklarer pris pr. m² bedst, med 10,8% af variationen.
+#KONKLUSION: Ejerudgiften forklarer pris pr. m² bedst, med 15,6% af variationen.
 #Byggeår forklarer 3,6%. Boligareal, grund og værelser forklarer næsten intet
 lm_kvm <- lm(pris_pr_kvm ~ kvm_num, data = df_boligsiden_sub)
 lm_grund <- lm(pris_pr_kvm ~ grund_num, data = df_boligsiden_sub)
@@ -122,15 +123,15 @@ lm_ejerudg <- lm(pris_pr_kvm ~ ejerudg_num, data = df_boligsiden_sub)
 summary(lm_kvm)
 #R² 0,003, p = 0,0113. Signifikant, men forklarer næsten intet
 summary(lm_grund)
-#R² 0,0002, p = 0,504. Ikke signifikant
+#R² 0,0004, p = 0,393. Ikke signifikant
 summary(lm_vaer)
 #R² 0,0003, p = 0,475. Ikke signifikant
 summary(lm_alder)
 #R² 0,036, p < 2e-16. Signifikant, forklarer 3,6%
 summary(lm_ejerudg)
-#R² 0,108, p < 2e-16. Signifikant, forklarer 10,8%
+#R² 0,156, p < 2e-16. Signifikant, forklarer 15,6%. 1 kr. mere i ejerudgift giver 2,86 kr. mere pr. m²
 
-#KONKLUSION: Ingen af x'erne hænger stærkt sammen med pris pr. m². Stærkest er ejerudgift (0,33)
+#KONKLUSION: Ingen af x'erne hænger stærkt sammen med pris pr. m². Stærkest er ejerudgift (0,39)
 #og byggeår (0,19). Blandt x'erne hænger boligareal og værelser stærkt sammen (0,71),
 #så de måler næsten det samme: store boliger har flere værelser
 df_kor <- df_boligsiden_sub[, c(
@@ -162,6 +163,6 @@ corrplot(
 #KONKLUSION: I simpel lineær regression er R² lig med korrelationen i anden
 #Korrelation siger hvor tæt og i hvilken retning x og y følges ad
 #Simpel lineær regression siger hvor meget y ændrer sig, når x stiger med 1
-#Eksempel: r mellem ejerudgift og pris pr. m² er 0,33, og 0,33² = 0,108 = R² i lm_ejerudg
-#Ejerudgiften forklarer altså 10,8% af variationen i pris pr. m², de sidste 89,2% skyldes andre faktorer
+#Eksempel: r mellem ejerudgift og pris pr. m² er 0,395, og 0,395² = 0,156 = R² i lm_ejerudg
+#Ejerudgiften forklarer altså 15,6% af variationen i pris pr. m², de sidste 84,4% skyldes andre faktorer
 

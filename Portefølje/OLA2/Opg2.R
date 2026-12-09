@@ -207,7 +207,8 @@ ggplot(df_fti_vaekst, aes(x = kvartal)) +
 
 
 #### Opgave 2.2 – Forudsigelser af forbruget ####
-#KONKLUSION: INDSÆT forudsigelsen for 2026K4 fra begge modeller efter kørsel
+#KONKLUSION: DI-FTI forudsiger -0,76% i 2026K4 og DST FTI -1,35%. Begge siger fald,
+#men 95%-intervallet går fra ca. -5% til +3,6%, så usikkerheden er stor
 #vi forudsiger altid det første kvartal efter den seneste kendte vækst, så koden følger med, når DST udgiver nyt
 #vækst kendes til og med 2026K3, så vi forudsiger 2026K4 ud fra tilliden i oktober og november
 naeste_kvartal <- seneste + 0.25
@@ -220,8 +221,8 @@ df_x_naeste  #antal_md viser, hvor mange måneders tillid forudsigelsen bygger p
 #derefter bruger vi predict(), som sætter tilliden ind i hver model
 pred_di_naeste <- predict(lm_di, newdata = df_x_naeste)
 pred_dst_naeste <- predict(lm_dst, newdata = df_x_naeste)
-pred_di_naeste  #INDSÆT
-pred_dst_naeste  #INDSÆT
+pred_di_naeste  #-0,76
+pred_dst_naeste  #-1,35
 
 #kontrol: skæring + hældning * x skal give samme tal
 coef(lm_di)[1] + coef(lm_di)[2] * df_x_naeste$di_fti
@@ -267,12 +268,13 @@ df_seneste_gaet <- data.frame(
 )
 df_seneste_gaet
 
-mean(resid(lm_di)[seneste_kvartaler])  #INDSÆT (før 3,43): gætter modellen for lavt de seneste 4 kvartaler?
-mean(resid(lm_di)[df_fti_vaekst$realvaekst < 0])  #INDSÆT (før -1,86): i kvartaler med faldende forbrug gætter den for højt
+mean(resid(lm_di)[seneste_kvartaler])  #2,97: modellen har gættet ca. 3 procentpoint for lavt de seneste 4 kvartaler
+mean(resid(lm_di)[df_fti_vaekst$realvaekst < 0])  #-1,89: i kvartaler med faldende forbrug gætter den for højt
 
 
 #### Opgave 2.4 – Prognoser fra DI og Nationalbanken ####
-#KONKLUSION: INDSÆT vores årsvækst for 2026 og forskellen til DI og Nationalbanken efter kørsel
+#KONKLUSION: Vores model giver 1,55% for 2026, 0,25 procentpoint under DI og Nationalbankens 1,8%.
+#K4 skal blot vise +0,22% for at året ender på 1,8%
 #TJEK før eksamen: Nationalbanken plejer at komme med en ny prognose i december, og DI kan have opdateret siden maj
 di_prognose <- 1.8  #DI, prognose maj 2026
 nb_prognose <- 1.8  #Nationalbanken, prognose 23.09.2026
@@ -303,7 +305,7 @@ df_aarsvaekst_di_nb_model <- data.frame(
 )
 df_aarsvaekst_di_nb_model
 
-di_prognose - aarsvaekst_model  #INDSÆT: så mange procentpoint ligger vores model under DI
+di_prognose - aarsvaekst_model  #0,25 procentpoint under DI
 
 #Gemmer data til opgave 3 og 4
 saveRDS(df_fti_kvartal, "Portefølje/OLA2/df_fti_kvartal.rds")

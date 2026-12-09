@@ -1,9 +1,9 @@
 #OLA5 opgave 2 - Bilbasen scraper der kører af sig selv via cron på serveren
 #den henter to lukkede søgninger og gemmer dem i bilbasen databasen fra OLA4
-#kør i hånden (Mac Terminal, SSH'et ind): cd ~/serversjov/bilbasen && scrape_cron.R
+#kør i hånden (Mac Terminal, SSH'et ind): cd ~/serversjov/bilbasen && Rscript scrape_cron.R
 
 
-#### starter med to lukkede søgninger####
+#### To lukkede søgninger ####
 
 #de to lukkede søgninger. navnet til venstre ender i kolonnen soegning i databasen
 søgninger <- c(
@@ -17,7 +17,7 @@ log_msg <- function(...) {
 }
 
 
-# Scrape #
+#### Scrape ####
 
 # rvest læser html, stringr renser tekst, dplyr samler 
 library(rvest)
@@ -112,7 +112,7 @@ scrape_søgning <- function(navn, url) {
 }
 
 
-#### 2. Gem i databasen ####
+#### Gem i databasen ####
 
 #gem_søgning skriver én søgning ind i databasen
 gem_søgning <- function(con, df_søgning, navn) {
@@ -199,7 +199,7 @@ gem_søgning <- function(con, df_søgning, navn) {
 }
 
 
-#### 3. Kørslen ####
+#### Kørslen ####
 
 log_msg("Start")
 

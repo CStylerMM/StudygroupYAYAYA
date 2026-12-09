@@ -7,7 +7,7 @@ library(scales)
 
 #### Opgave 5.1 – Kvartalsvis årlig realvækst for en række Eurolande ####
 #for at hente data fra Eurostat bruger vi pakken restatapi
-#vi har valgt at tage data til og med 2026K2 i stedet for at stoppe i 2023
+#vi har valgt at tage de nyeste data med (til og med 2026K3) i stedet for at stoppe i 2023K2
 #derefter finder vi tabellen med husholdningernes forbrug, namq_10_fcs, i Eurostats tabeloversigt
 alltabs <- get_eurostat_toc()
 alltabs[alltabs$code == "namq_10_fcs", c("title", "code")]
@@ -77,6 +77,7 @@ tail(samlet_RV_df_EU_stat, 4)
 
 
 #### Opgave 5.2 – Højeste kvartalsvise årlige realvækst ####
+#KONKLUSION: Sverige har den højeste gennemsnitlige realvækst med 2,23%. Italien har den laveste med 0,42%
 #for at finde landet med den højeste gennemsnitlige realvækst regner vi gennemsnittet for hvert land
 gns_SE <- round(mean(samlet_RV_df_EU_stat$Sverige), 3)
 gns_NL <- round(mean(samlet_RV_df_EU_stat$Holland), 3)
@@ -116,6 +117,10 @@ ggplot(gnst_long, aes(x = reorder(Land_navn, -Gennemsnit), y = Gennemsnit, fill 
 
 
 #### Opgave 5.3 – Coronakrisen som outlier ####
+#KONKLUSION: Uden coronaperioden har Sverige stadig den højeste vækst (2,42%).
+#Målt i procentpoint trak corona mest ned i Sverige (+0,18) og Danmark (+0,18).
+#Målt i procent af gennemsnittet er Italien størst (-20%), men det er fordi Italiens gennemsnit er lille (0,42),
+#så procentpoint er det mest retvisende mål
 #for at fjerne coronakrisen sletter vi 2020K2 til og med 2023K3 (række 82 til 95) og regner gennemsnittene igen
 samlet_RV_df_EU_stat_corona <- samlet_RV_df_EU_stat[-(82:95), ]
 
@@ -177,6 +182,8 @@ ggplot(aendring_i_rv, aes(x = reorder(Lande, -Aendring), y = Aendring, fill = Ae
 
 
 #### Opgave 5.4 – Effekt af Corona på forbruget ####
+#KONKLUSION: Danmark faldt mest: fra 2,23% til 0,53% i gennemsnit, et fald på 76%. Tyskland er nummer to med 71%.
+#Målt i procentpoint faldt Spanien mest (1,78), tæt fulgt af Danmark (1,70)
 #for at finde faldet sammenligner vi gennemsnittet i 2020K1-2023K2 (række 81 til 94) med et korrigeret gennemsnit
 #perioden er lang, og opsvinget i 2022-23 udligner faldet i 2020-21, så vi bruger 2015K1-2019K4 og 2023K3 og frem som sammenligning
 sub_2015_k_df <- samlet_RV_df_EU_stat[-(81:94), ]

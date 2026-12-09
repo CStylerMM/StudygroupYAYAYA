@@ -20,8 +20,8 @@ df_fti_vaekst$est_dst <- koef_dst[1] + koef_dst[2] * df_fti_vaekst$dst_fti
 all.equal(as.numeric(df_fti_vaekst$est_di), as.numeric(fitted(lm_di)))  #skal give TRUE
 all.equal(as.numeric(df_fti_vaekst$est_dst), as.numeric(fitted(lm_dst)))  #skal give TRUE
 
-round(coef(lm_di), 3)  #2,237 og 0,186
-round(coef(lm_dst), 3)  #1,423 og 0,156
+round(coef(lm_di), 3)  #2,244 og 0,185
+round(coef(lm_dst), 3)  #1,440 og 0,153
 
 df_estimeret_vaekst <- data.frame(
   Kvartal = df_fti_vaekst$kvartal,
@@ -92,9 +92,9 @@ ggplot(df_fti_vaekst, aes(x = kvartal)) +
 df_fti_vaekst[abs(df_fti_vaekst$res_di) > 3, c("kvartal", "realvaekst", "est_di", "res_di")]
 df_fti_vaekst[abs(df_fti_vaekst$res_dst) > 3, c("kvartal", "realvaekst", "est_dst", "res_dst")]
 
-sd(df_fti_vaekst$res_di)  #2,18
+sd(df_fti_vaekst$res_di)  #2,17
 sd(df_fti_vaekst$res_dst)  #2,37
-sd(df_fti_vaekst$realvaekst)  #2,75: til sammenligning svinger selve væksten
+sd(df_fti_vaekst$realvaekst)  #2,74: til sammenligning svinger selve væksten
 
 
 #### Opgave 3.3 – RSS og TSS ####

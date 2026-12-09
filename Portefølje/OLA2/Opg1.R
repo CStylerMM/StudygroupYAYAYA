@@ -77,7 +77,7 @@ table(df_byer_bycat$bycat)  #antal byer i hver kategori
 #der er allerede fjernet boliger uden pris, adresse eller liggetid
 df_bolig_renset <- readRDS("Portefølje/OLA1/df_boligsiden.rds")
 df_bolig_renset <- na.omit(df_bolig_renset)
-nrow(df_bolig_renset)  #INDSÆT antal boliger (før 2367)
+nrow(df_bolig_renset)  #2.367 boliger
 
 #tre boliger har postnummer og by byttet om, så byen står som et tal. Dem finder vi med grepl
 byttet <- grepl("^[0-9]+$", df_bolig_renset$by)
@@ -148,19 +148,20 @@ df_bolig_bycat <- merge(
 )
 
 nrow(df_bolig_renset) == nrow(df_bolig_bycat)  #skal være TRUE
-sum(is.na(df_bolig_bycat$bycat))  #boliger uden match i DST: INDSÆT (før 414)
+sum(is.na(df_bolig_bycat$bycat))  #boliger uden match i DST: 354
 head(sort(table(df_bolig_bycat$by[is.na(df_bolig_bycat$bycat)]), decreasing = TRUE), 50)
 
 #til sidst fjerner vi boliger uden bycat
 df_bolig_bycat <- df_bolig_bycat[!is.na(df_bolig_bycat$bycat), ]
-nrow(df_bolig_bycat)  #boliger tilbage: INDSÆT (før 1953)
+nrow(df_bolig_bycat)  #boliger tilbage: 2.013
 
 #den merge'ede dataframe, som opgaven beder om
 head(df_bolig_bycat, 10)
 
 
 #### Opgave 1.4 – Plot ####
-#KONKLUSION: INDSÆT hvilken bykategori der har den højeste og laveste pris pr. m² og forskellen i procent
+#KONKLUSION: Storby er dyrest med 27.996 kr. pr. m², og lille by er billigst med 9.744 kr. Det er 187% dyrere.
+#Prisen stiger med bystørrelsen, undtagen at landsby (12.844 kr.) er dyrere end lille by
 #for at lave plottet beregner vi først gennemsnitlig kvm-pris og antal boliger pr. bykategori
 df_kvmpris_bycat <- aggregate(kvmpris ~ bycat, data = df_bolig_bycat, FUN = mean)
 df_antal_bycat <- aggregate(kvmpris ~ bycat, data = df_bolig_bycat, FUN = length)
@@ -178,7 +179,8 @@ forskel_pct <- round((max(df_kvmpris_bycat$kvmpris) / min(df_kvmpris_bycat$kvmpr
 ggplot(df_kvmpris_bycat, aes(x = bycat, y = kvmpris)) +
   geom_bar(stat = "identity", fill = "pink", width = 0.7) +
   geom_text(aes(label = paste0(format(round(kvmpris), big.mark = ".", decimal.mark = ","), " kr.\n(n = ", antal, ")")), vjust = -0.3, size = 3.5) +
-  scale_y_continuous(limits = c(0, 30000), expand = c(0, 0),
+  #y-aksen går 15% over den højeste søjle, så teksten over søjlen kan være der
+  scale_y_continuous(limits = c(0, max(df_kvmpris_bycat$kvmpris) * 1.15), expand = c(0, 0),
                      labels = scales::label_number(big.mark = ".", decimal.mark = ",", suffix = " kr.")) +
   labs(title = paste0("Højeste gennemsnitspris pr. m² er i ", højeste, " på ",
                      format(round(max(df_kvmpris_bycat$kvmpris)), big.mark = ".", decimal.mark = ","), " kr."),

@@ -10,7 +10,7 @@ set.seed(1)
 #slået? Hvad er sandsynligheden, givet jeres resultatet med de 25.000 terninger, for, at jeres script slår en
 #5’er?
 
-#KONKLUSION: Vi slog INDSÆT 5'ere ud af 25.000, altså en sandsynlighed på INDSÆT
+#KONKLUSION: Vi slog 4.206 5'ere ud af 25.000, altså en sandsynlighed på 0,168
 #Det ligger tæt på den teoretiske 1/6 = 0,1667, som ville give ca. 4.167 5'ere
 
 #sample trækker tilfældigt fra 1:6. replace = TRUE lægger tallet tilbage i krukken efter hvert kast

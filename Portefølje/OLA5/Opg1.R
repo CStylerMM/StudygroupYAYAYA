@@ -14,7 +14,7 @@ library(ggplot2)
 #bruges til at registrere personaktivitet. I skal desuden finde en algoritme som kan oversætte registreret måling
 #til registreret personaktivitet.
 
-#KONKLUSION: Testen i indgangen på EK Lyngby d. 2. december kl. 15:30-16:15 gav 262 målinger med afstand og 59 passager.
+#KONKLUSION: Testen i indgangen på EK Lyngby d. 2. december kl. 15:30-16:15 gav 261 målinger med afstand og 59 passager.
 #Algoritmen kalder 26 af passagerne en person (11 ind, 9 ud og 6 hvor retningen er ukendt).
 #Algoritmen registrerede 26 personer, mens vi selv talte 37, altså ca. 70 %
 #Koden til ESP8266 ligger i mappen Arduino. Data ligger i MySQL på AWS og er hentet ud som csv,
@@ -74,7 +74,7 @@ nrow(df_test)
 nrow(df_pers)
 #11 ind, 9 ud og 6 ukendt
 count(df_pers, retning)
-#262 målinger med afstand
+#261 målinger med afstand
 nrow(df_maal)
 
 #KONKLUSION: Hver gang en person går forbi, falder afstanden fra døråbningen til personen. Stregerne viser, hvor algoritmen har fundet en person

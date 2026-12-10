@@ -1,27 +1,31 @@
-.Rproj.user
-.Rhistory
-.RData
-.Ruserdata
-.Rproj.user
-.Rhistory
-.RData
-.Ruserdata
+# RStudio
 .Rproj.user/
 .Rhistory
 .RData
-.DS_Store
+.Ruserdata
 
-# Util
+# Mac/Windows/Office skrald
+.DS_Store
+Thumbs.db
+~$*
+
+# Hemmeligheder - aldrig i repoet
+.Renviron
+.env
+credentials*.json
+*credentials*.json
+
+# Util med getToken()
 util.R
 Util.R
-credentials.json
-.Renviron
-.RData
-.Rhistory
-.DS_Store
-.DS_Store
 
+# Mapper til ting der skal slettes
+_to_delete/
+
+# SQL
 SQL/Data/
 SQL/my.ini
+
+# Store videofiler
 *.mov
 *.mp4
